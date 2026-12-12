@@ -314,7 +314,7 @@ function renderAt(t) {
   const tr = 1 - clamp(cut / .2);
   flashEl.style.opacity = (Math.pow(1 - clamp(cut / .1), 1.6) * .55).toFixed(3);
   blurPass.uniforms.zoom.value = tr * .18 + (b.shot === 'reveal' ? .015 * Math.sin(clamp(k / .42) * Math.PI) : 0);
-  blurPass.uniforms.grain.value = .025 * g; blurPass.uniforms.seedv.value = t * 7.3;
+  blurPass.uniforms.grain.value = .008 * g; blurPass.uniforms.seedv.value = t * 7.3;
   bloom.strength = .42 + tr * .4;
   // légende du plan
   const ci = BEATS.indexOf(b);
