@@ -95,7 +95,18 @@ const tStone = PAL === 'basalte' ? stoneTex('#3b3a38', 'rgba(255,255,255,', 3, 8
 tStone.repeat.set(3, 1.2);
 const tOak = grainTex('#a4754a', 'rgba(50,25,8,', 900, 'v', [2, 1], 17), tDeck = grainTex('#8a5f3c', 'rgba(40,20,6,', 700, 'h', [1, 6], 23);
 const tFloor = grainTex('#c49a6e', 'rgba(70,40,15,', 600, 'h', [6, 6], 29), tRender = noiseTex('#e9e4da', '255,255,255', '90,70,50', 2600, 4);
-const tGravel = noiseTex('#b9ad98', '255,250,240', '40,30,20', 9000, 13); tGravel.repeat.set(8, 8);
+// gravier : vrais galets dessinés un à un (couleur + relief)
+function gravelTex() { const N = 1024, c = document.createElement('canvas'), b = document.createElement('canvas'); c.width = c.height = b.width = b.height = N;
+  const x = c.getContext('2d'), y = b.getContext('2d'); x.fillStyle = '#8f8473'; x.fillRect(0, 0, N, N); y.fillStyle = '#202020'; y.fillRect(0, 0, N, N); let sd = 77; const r = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+  const tones = ['#d8cfc0', '#c9bda9', '#b4a891', '#e6dfd2', '#9d927f', '#cfc6b8', '#bfb3a0', '#a89c87'];
+  for (let i = 0; i < 16000; i++) { const px = r() * N, py = r() * N, rx = 3 + r() * 6, ry = rx * (.55 + r() * .4), a = r() * 3.14;
+    for (const dx of [0, -N, N]) for (const dy of [0, -N, N]) { const X = px + dx, Y = py + dy; if (X < -12 || X > N + 12 || Y < -12 || Y > N + 12) continue;
+      x.save(); x.translate(X, Y); x.rotate(a); x.fillStyle = 'rgba(30,24,18,.45)'; x.beginPath(); x.ellipse(1.2, 1.6, rx, ry, 0, 0, 6.29); x.fill();
+      x.fillStyle = tones[(r() * tones.length) | 0]; x.beginPath(); x.ellipse(0, 0, rx, ry, 0, 0, 6.29); x.fill();
+      x.fillStyle = 'rgba(255,252,245,.35)'; x.beginPath(); x.ellipse(-rx * .3, -ry * .35, rx * .4, ry * .3, 0, 0, 6.29); x.fill(); x.restore();
+      const g = y.createRadialGradient(X, Y, 0, X, Y, rx); g.addColorStop(0, '#fff'); g.addColorStop(1, '#303030'); y.save(); y.translate(X, Y); y.rotate(a); y.scale(1, ry / rx); y.translate(-X, -Y); y.fillStyle = g; y.beginPath(); y.arc(X, Y, rx, 0, 6.29); y.fill(); y.restore(); } }
+  const t = tex(c), tb = tex(b, false); for (const k of [t, tb]) { k.wrapS = k.wrapT = THREE.RepeatWrapping; k.repeat.set(9, 9); } return [t, tb]; }
+const [tGravel, tGravelB] = gravelTex();
 const tGrass = noiseTex('#33402a', '120,140,80', '10,20,5', 6000, 19); tGrass.repeat.set(30, 30);
 const R = {
   stone: clip(new THREE.MeshStandardMaterial({ map: tStone, color: '#ffffff', roughness: .8, envMapIntensity: .5 }), true),
@@ -117,7 +128,7 @@ const R = {
   trunk: clip(new THREE.MeshStandardMaterial({ color: '#4a3c30', roughness: 1 }), true),
   lav: clip(new THREE.MeshStandardMaterial({ color: '#7d6aa6', roughness: 1 }), true),
   hedge: clip(new THREE.MeshStandardMaterial({ color: '#2f4124', roughness: 1 }), true),
-  gravel: clip(new THREE.MeshStandardMaterial({ map: tGravel, roughness: 1, envMapIntensity: .2 }), true),
+  gravel: clip(new THREE.MeshStandardMaterial({ map: tGravel, bumpMap: tGravelB, bumpScale: 2.5, roughness: .95, envMapIntensity: .2 }), true),
   grass: clip(new THREE.MeshStandardMaterial({ map: tGrass, roughness: 1, envMapIntensity: .1 }), true),
   rock: clip(new THREE.MeshStandardMaterial({ color: '#6d6152', roughness: 1, flatShading: true }), true),
   poolTile: clip(new THREE.MeshStandardMaterial({ color: '#2a7f88', emissive: '#0e5a66', emissiveIntensity: .8, roughness: .3 }), true),
@@ -140,7 +151,7 @@ const NE = { edges: false }, LIT = { edges: false, shadow: false };
 
 // ---------- mobilier et végétation réels (modèles Sketchfab CC Attribution, crédits dans 3d/CREDITS.md)
 // Chaque modèle absent est remplacé par sa version dessinée par code : la vidéo sort toujours.
-const FURN_KEYS = ['sectional', 'sofa', 'lounger_arm', 'coffee', 'dining2', 'bed', 'officechair', 'olive', 'cypress', 'palmpot', 'monstera', 'gardenpot', 'pendant', 'floorlamp', 'bookcase', 'loungeset', 'lounger', 'parasol', 'barstool', 'lavender', 'desk', 'rug', 'bollard', 'vase', 'books', 'fireplace', 'pouf'];
+const FURN_KEYS = ['sectional', 'sofa', 'lounger_arm', 'coffee', 'dining2', 'bed', 'officechair', 'olive', 'cypress', 'palmpot', 'monstera', 'gardenpot', 'pendant', 'bookcase', 'loungeset', 'lounger', 'parasol', 'barstool', 'lavender', 'desk', 'rug', 'bollard', 'vase', 'books', 'fireplace', 'pouf'];
 const FM = {};
 const TINT = { rug: '#cbbfae' };
 { const ld = new GLTFLoader(); await Promise.all(FURN_KEYS.map(async k => { try { const g = await ld.loadAsync('/work/furn/' + k + '.glb'); FM[k] = prepModel(g.scene, k); } catch (e) { } })); }
@@ -315,6 +326,7 @@ function olive(x, z, s = 1) { seed = Math.round(x * 13 + z * 7) + 99; if (place(
 function cypress(x, z, h = 7) { if (place('cypress', x, -.15, z, rnd() * 6.28, { h }, SITE, CLAYTREE)) return; twin(new THREE.SphereGeometry(1, 10, 12), R.cypress, V(x, h / 2 - .15, z), { ...PS, clay: CLAYTREE, edges: false, scale: V(.85, h / 2, .85) }); }
 seed = 5 + SEED;
 for (const [x, z, s] of [[-L / 2 - CANT - 5, Z0 + DZ + 3, 1.2], [L / 2 + 4, Z0 + 2, 1.1], [CX - 5, -15, 1.0], [CX + 3.8, -19, .9], [POOL.x1 + 3.5, POOL.z0 + 1, 1.15], [-L / 2 - 6, -12, 1.3], [L / 2 + 6, 13, 1.0]]) olive(x, z, s);
+for (const [x, z, k] of [[CX - 7.8, -11.5, .95], [CX - 8.2, -18, 1.05]]) olive(x, z, k);
 for (let i = 0; i < 7; i++) cypress(-L / 2 - 9 - (i % 2) * 2, -24 + i * 4.2, 6.5 + rnd() * 2.5);
 for (let i = 0; i < 6; i++) cypress(GX1 + 3 + (i % 2) * 1.8, -26 + i * 3.6, 6 + rnd() * 2);
 if (FM.lavender) { seed = 31; for (let i = 0; i < 14; i++) { place('lavender', CX - 5.6 + (i % 2) * 1.2, -.12, -20.5 + Math.floor(i / 2) * 1.9, rnd() * 6, { h: .7 }, SITE, CLAYTREE); place('lavender', GX0 - 1.4, -.12, -20.5 + i * .95, rnd() * 6, { h: .7 }, SITE, CLAYTREE); } }
