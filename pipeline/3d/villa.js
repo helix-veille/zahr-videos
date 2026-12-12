@@ -19,6 +19,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 const Q = new URLSearchParams(location.search);
 const W = 1920, H = 1080, SCALE = +Q.get('s') || 1;
 const SPEC = window.SPEC || {};
+const FURN_YAW = { sectional: 0, lounger_arm: 0, island: 0, dining2: 0, officechair: 0, sofa: 0, bed: 0, loungeset: 0 };
 const LOGO_P = ["M128 120L103.72 82.85A29 29 0 1 1 152.28 82.85Z", "M136 128L173.15 103.72A29 29 0 1 1 173.15 152.28Z",
   "M128 136L152.28 173.15A29 29 0 1 1 103.72 173.15Z", "M120 128L82.85 152.28A29 29 0 1 1 82.85 103.72Z"];
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -137,6 +138,28 @@ const box = (x0, y0, z0, x1, y1, z1, real, opt) => twin(new THREE.BoxGeometry(x1
 const rbox = (w, h, d, r, real, pos, opt = {}) => twin(new RoundedBoxGeometry(w, h, d, 3, r), real, pos, { edges: false, ...opt });
 const NE = { edges: false }, LIT = { edges: false, shadow: false };
 
+// ---------- mobilier et végétation réels (modèles Sketchfab CC Attribution, crédits dans 3d/CREDITS.md)
+// Chaque modèle absent est remplacé par sa version dessinée par code : la vidéo sort toujours.
+const FURN_KEYS = ['sectional', 'sofa', 'lounger_arm', 'coffee', 'dining2', 'bed', 'officechair', 'olive', 'cypress', 'palmpot', 'monstera', 'gardenpot', 'pendant', 'floorlamp', 'island', 'bookcase', 'loungeset'];
+const FM = {};
+{ const ld = new GLTFLoader(); await Promise.all(FURN_KEYS.map(async k => { try { const g = await ld.loadAsync('/work/furn/' + k + '.glb'); FM[k] = prepModel(g.scene); } catch (e) { } })); }
+function prepModel(m) { m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); const size = bb.getSize(V(0, 0, 0)), ctr = bb.getCenter(V(0, 0, 0));
+  m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material];
+    const nm = ms.map(mt => { const mm = (mt.transmission || 0) > 0 ? new THREE.MeshPhysicalMaterial({ color: '#cfd8dc', roughness: .05, transparent: true, opacity: .25, depthWrite: false }) : mt.clone();
+      mm.envMapIntensity = .7; if (mm.alphaTest === 0 && mm.transparent && mm.map) mm.alphaTest = .4; return clip(mm, true); });
+    o.material = Array.isArray(o.material) ? nm : nm[0]; });
+  return { m, size, ctr, min: bb.min.clone() }; }
+function place(key, x, y, z, yaw, fit, parent, clayMat = CLAY) {
+  const M = FM[key]; if (!M) return false;
+  const off = new THREE.Group(); off.add(M.m.clone(true)); off.position.set(-M.ctr.x, -M.min.y, -M.ctr.z);
+  const k = fit.h ? fit.h / M.size.y : fit.w ? fit.w / M.size.x : fit.d / M.size.z;
+  const inner = new THREE.Group(); inner.add(off);
+  if (fit.free) inner.scale.set(fit.w / M.size.x, fit.h / M.size.y, fit.d / M.size.z); else inner.scale.setScalar(k);
+  const clay = inner.clone(true); clay.traverse(o => { if (o.isMesh) o.material = clayMat; });
+  const grp = new THREE.Group(); grp.position.set(x, y, z); grp.rotation.y = yaw; grp.add(inner, clay); (parent || scene).add(grp);
+  TW.push({ c: clay, r: inner, parent: grp, z, ext: Math.max(M.size.x * inner.scale.x, M.size.z * inner.scale.z) + 1 }); return true;
+}
+
 // ---------- groupes : rez (monte dans l'accroche) / étage + toits (s'envolent) / site
 const GF = new THREE.Group(), UP = new THREE.Group(), SITE = new THREE.Group(), LABELS = new THREE.Group();
 scene.add(GF, UP, SITE); GF.add(LABELS);
@@ -164,11 +187,13 @@ for (const [x, door] of [[XS, Z0 + 2], [XK, Z0 + 2], [XB, Z0 + 1.5]]) { box(x - 
 // SÉJOUR : canapé en L, table basse marbre, tapis, fauteuils, cheminée suspendue, lampadaire
 { const sx = (-L / 2 + XS) / 2;
   box(sx - 4, 0, Z0 + 4.2, sx + 3, .012, Z0 + 8.6, R.linen, { ...P, clay: CLAYF, edges: false });
-  box(sx - 3.6, 0, Z0 + 4.6, sx + 1.8, .42, Z0 + 5.5, R.fabric, P); box(sx - 3.6, .42, Z0 + 4.6, sx + 1.8, .85, Z0 + 4.85, R.fabric, P);
-  box(sx - 3.6, 0, Z0 + 5.5, sx - 2.7, .42, Z0 + 8.2, R.fabric, P);
-  for (let i = 0; i < 5; i++) rbox(.95, .22, .8, .08, R.linen, V(sx - 3.1 + i * 1.05, .54, Z0 + 5.05), P);
-  box(sx - 1.6, 0, Z0 + 6.2, sx + .4, .36, Z0 + 7.4, R.marble, P);
-  for (const dx of [1.6, 2.8]) rbox(.85, .7, .85, .2, R.fabric, V(sx + dx, .35, Z0 + 7.4), P);
+  if (!place('sectional', sx - 1.2, 0, Z0 + 6.4, FURN_YAW.sectional, { w: 4.4 }, GF)) {
+    box(sx - 3.6, 0, Z0 + 4.6, sx + 1.8, .42, Z0 + 5.5, R.fabric, P); box(sx - 3.6, .42, Z0 + 4.6, sx + 1.8, .85, Z0 + 4.85, R.fabric, P);
+    box(sx - 3.6, 0, Z0 + 5.5, sx - 2.7, .42, Z0 + 8.2, R.fabric, P);
+    for (let i = 0; i < 5; i++) rbox(.95, .22, .8, .08, R.linen, V(sx - 3.1 + i * 1.05, .54, Z0 + 5.05), P); }
+  if (!place('coffee', sx - .6, 0, Z0 + 6.8, 0, { free: 1, w: 1.2, d: 1.2, h: .38 }, GF)) box(sx - 1.6, 0, Z0 + 6.2, sx + .4, .36, Z0 + 7.4, R.marble, P);
+  for (const [dx, dz, a] of [[2.0, 7.0, -2.2], [2.2, 5.4, -1.2]]) if (!place('lounger_arm', sx + dx, 0, Z0 + dz, a + FURN_YAW.lounger_arm, { h: 1.15 }, GF)) rbox(.85, .7, .85, .2, R.fabric, V(sx + dx, .35, Z0 + dz), P);
+  place('floorlamp', sx + 3.1, 0, Z0 + 4.4, 0, { h: 1.8 }, GF); place('monstera', -L / 2 + 1.1, 0, Z0 + DZ - 1.2, 0, { h: 1.6 }, GF); place('palmpot', XS - .9, 0, Z0 + DZ - 1.0, 0, { h: 2.1 }, GF);
   box(-L / 2 + .2, .5, Z0 + 1.2, -L / 2 + .5, 2.6, Z0 + 3.2, R.dark, P); box(-L / 2 + .25, .7, Z0 + 1.5, -L / 2 + .55, 1.1, Z0 + 2.9, R.led, { ...P, ...LIT });
  }
 // HALL double hauteur + escalier suspendu (marches en porte-à-faux depuis un voile)
@@ -180,13 +205,15 @@ for (let i = 0; i < 9; i++) twin(new THREE.SphereGeometry(.09, 16, 12), R.ledW, 
 // CUISINE + SALLE À MANGER : îlot marbre, tabourets, table, chaises, suspension linéaire
 { const kx = (XK + XB) / 2;
   box(XK + .4, 0, Z0 + .3, XB - .4, 2.4, Z0 + .95, R.oak, P); box(XK + .4, .9, Z0 + .3, XB - .4, .95, Z0 + 1.0, R.marble, P);
-  box(kx - 2.2, 0, Z0 + 2.4, kx + 2.2, .92, Z0 + 3.4, R.oak, P); box(kx - 2.3, .92, Z0 + 2.35, kx + 2.3, .98, Z0 + 3.45, R.marble, P);
+  if (!place('island', kx, 0, Z0 + 2.9, FURN_YAW.island, { w: 4.2 }, GF)) { box(kx - 2.2, 0, Z0 + 2.4, kx + 2.2, .92, Z0 + 3.4, R.oak, P); box(kx - 2.3, .92, Z0 + 2.35, kx + 2.3, .98, Z0 + 3.45, R.marble, P); }
   for (let i = 0; i < 4; i++) rbox(.42, .7, .42, .12, R.dark, V(kx - 1.5 + i, .35, Z0 + 3.85), P);
-  box(kx - 1.8, .72, Z0 + 6, kx + 1.8, .78, Z0 + 7.2, R.darkwood, P); box(kx - .2, 0, Z0 + 6.4, kx + .2, .72, Z0 + 6.8, R.darkwood, P);
-  for (let i = 0; i < 3; i++) for (const s of [-1, 1]) rbox(.5, .85, .5, .12, R.fabric, V(kx - 1.2 + i * 1.2, .43, Z0 + 6.6 + s * 1.0), P);
+  if (!place('dining2', kx, 0, Z0 + 6.6, FURN_YAW.dining2, { h: .95 }, GF)) { box(kx - 1.8, .72, Z0 + 6, kx + 1.8, .78, Z0 + 7.2, R.darkwood, P); box(kx - .2, 0, Z0 + 6.4, kx + .2, .72, Z0 + 6.8, R.darkwood, P);
+    for (let i = 0; i < 3; i++) for (const s of [-1, 1]) rbox(.5, .85, .5, .12, R.fabric, V(kx - 1.2 + i * 1.2, .43, Z0 + 6.6 + s * 1.0), P); }
+  for (const dx of [-.9, 0, .9]) place('pendant', kx + dx, 1.7, Z0 + 6.6, 0, { h: .5 }, GF);
   box(kx - 1.6, 2.3, Z0 + 6.55, kx + 1.6, 2.34, Z0 + 6.65, R.ledW, { ...P, ...LIT }); }
 // BUREAU
-{ const bx = (XB + L / 2) / 2; box(bx - 1.2, .72, Z0 + 5.4, bx + 1.2, .76, Z0 + 6.3, R.darkwood, P); box(L / 2 - .5, 0, Z0 + .5, L / 2 - .2, 2.6, Z0 + 5, R.oak, P); rbox(.6, 1, .6, .15, R.dark, V(bx, .5, Z0 + 4.9), P); }
+{ const bx = (XB + L / 2) / 2; box(bx - 1.2, .72, Z0 + 5.4, bx + 1.2, .76, Z0 + 6.3, R.darkwood, P); box(L / 2 - .5, 0, Z0 + .5, L / 2 - .2, 2.6, Z0 + 5, R.oak, P); if (!place('officechair', bx, 0, Z0 + 4.9, FURN_YAW.officechair, { h: 1.2 }, GF)) rbox(.6, 1, .6, .15, R.dark, V(bx, .5, Z0 + 4.9), P);
+  place('sofa', bx, 0, Z0 + 8.6, FURN_YAW.sofa + Math.PI, { w: 2.2 }, GF); place('bookcase', L / 2 - .6, 0, Z0 + 2.4, -Math.PI / 2, { h: 2.4 }, GF); }
 // étiquettes du plan (maquette)
 function floorLabel(txt, sub, x, z, w = 5, parent = LABELS) {
   const [c, g] = mkCanvas(1024, 256); g.fillStyle = '#2a2a2a'; g.textAlign = 'center'; g.font = `700 92px ${FONT}`; g.fillText(txt, 512, 118);
@@ -225,9 +252,9 @@ box(UX1, H1 - .05, Z0 + DZ + .8, L / 2 + .4, H1 - .02, Z0 + DZ + .9, R.led, { ..
 // suite parentale (dans le porte-à-faux) : lit face au pignon vitré
 { const bx = UX0 + 3.2, bz = (UZ0 + UZ1) / 2;
   box(UX0 + .3, YU, UZ0 + .3, UX1 - .3, YU + .02, UZ1 - .8, R.floor, { ...PU, clay: CLAYF, edges: false });
-  box(bx + .8, YU, bz - 1.4, bx + 3.2, YU + .32, bz + 1.4, R.darkwood, PU); rbox(2.3, .3, 2.6, .1, R.linen, V(bx + 2, YU + .47, bz), PU);
-  box(bx + 3.2, YU, bz - 1.8, bx + 3.4, YU + 1.5, bz + 1.8, R.oak, PU);
-  for (const s of [-1, 1]) rbox(.7, .22, .4, .08, R.linen, V(bx + 2.8, YU + .7, bz + s * .55), PU);
+  if (!place('bed', bx + 2, YU, bz, FURN_YAW.bed, { w: 2.1 }, UP)) { box(bx + .8, YU, bz - 1.4, bx + 3.2, YU + .32, bz + 1.4, R.darkwood, PU); rbox(2.3, .3, 2.6, .1, R.linen, V(bx + 2, YU + .47, bz), PU);
+    for (const s of [-1, 1]) rbox(.7, .22, .4, .08, R.linen, V(bx + 2.8, YU + .7, bz + s * .55), PU); }
+  box(bx + 3.2, YU, bz - 1.8, bx + 3.4, YU + 1.5, bz + 1.8, R.oak, PU); place('lounger_arm', bx - .6, YU, bz + 2.6, FURN_YAW.lounger_arm - 2.4, { h: 1.15 }, UP);
   box(bx + .82, YU + .01, bz - 1.38, bx + 3.18, YU + .04, bz + 1.38, R.led, { ...PU, ...LIT });
   wallZ(UX0 + 7.5, UZ0, UZ1 - .7, YU, YU1, R.render, PU, [[UZ0 + 2, UZ0 + 3.2, YU, YU + 2.4]]);
   box(UX0 + 7.6, YU + 2.6, UZ0 + 1, UX0 + 7.7, YU + 2.65, UZ1 - 1, R.ledW, { ...PU, ...LIT }); }
@@ -257,7 +284,8 @@ poolTint.rotation.x = -Math.PI / 2; poolTint.position.copy(mirror.position).add(
 const poolClay = new THREE.Mesh(new THREE.PlaneGeometry(poolW, poolD), CLAYG); poolClay.rotation.x = -Math.PI / 2; poolClay.position.copy(mirror.position); SITE.add(poolClay);
 box(POOL.x0 - .3, -.04, POOL.z1 - .04, POOL.x1 + .3, .0, POOL.z1 + .04, R.led, { ...PS, ...LIT });
 // transats + salon extérieur + parasol
-for (let i = 0; i < 4; i++) { const x = POOL.x0 + 1 + i * 2.1; box(x, 0, POOL.z0 - 3.2, x + .8, .3, POOL.z0 - 1.2, R.oak, PS); rbox(.75, .1, 1.6, .04, R.linen, V(x + .4, .35, POOL.z0 - 2.1), PS); }
+for (let i = 0; i < 4; i++) { const x = POOL.x0 + 1 + i * 2.1; if (!place('loungeset', x + .4, 0, POOL.z0 - 2.2, FURN_YAW.loungeset, { d: 2.0 }, SITE)) { box(x, 0, POOL.z0 - 3.2, x + .8, .3, POOL.z0 - 1.2, R.oak, PS); rbox(.75, .1, 1.6, .04, R.linen, V(x + .4, .35, POOL.z0 - 2.1), PS); } }
+for (const x of [POOL.x0 - .2, POOL.x1 + .6]) place('gardenpot', x, 0, POOL.z0 - 3.6, 0, { h: 1.0 }, SITE);
 box(-L / 2 - CANT + .2, 0, Z0 + DZ + 1.2, -L / 2 - CANT + 3.4, .4, Z0 + DZ + 2.1, R.linen, PS); box(-L / 2 - CANT + .2, 0, Z0 + DZ + 2.1, -L / 2 - CANT + 1.1, .4, Z0 + DZ + 4.6, R.linen, PS);
 box(-L / 2 - CANT + 1.6, 0, Z0 + DZ + 2.8, -L / 2 - CANT + 2.8, .35, Z0 + DZ + 4, R.stone, PS);
 // plateau : herbe, cour en gravier, allée, murets en pierre
@@ -277,10 +305,10 @@ const hills = new THREE.Group(); scene.add(hills); const hillMat = new THREE.Mes
 seed = 77 + SEED; for (let i = 0; i < 16; i++) { const a = -Math.PI * .95 + i / 15 * Math.PI * .9, r = 260 + rnd() * 160; const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 1), hillMat);
   m.scale.set(90 + rnd() * 90, 30 + rnd() * 50, 60 + rnd() * 40); m.position.set(Math.cos(a) * r, -30, Math.sin(a) * r - 40); hills.add(m); }
 // végétation : oliviers, cyprès, lavandes, haies
-function olive(x, z, s = 1) { seed = Math.round(x * 13 + z * 7) + 99;
+function olive(x, z, s = 1) { seed = Math.round(x * 13 + z * 7) + 99; if (place('olive', x, -.15, z, rnd() * 6.28, { h: 4.4 * s }, SITE, CLAYTREE)) return;
   twin(new THREE.CylinderGeometry(.12 * s, .22 * s, 2.0 * s, 7), R.trunk, V(x, s * 1.0 - .15, z), { ...PS, clay: CLAYTREE, edges: false, rot: new THREE.Euler(.1, 0, .12) });
   for (let i = 0; i < 6; i++) twin(new THREE.IcosahedronGeometry(1, 1), R.leaf, V(x + (rnd() - .5) * 2.2 * s, (2.1 + rnd() * .9) * s, z + (rnd() - .5) * 2.2 * s), { ...PS, clay: CLAYTREE, edges: false, scale: V(1.1 * s, .7 * s, 1.1 * s) }); }
-function cypress(x, z, h = 7) { twin(new THREE.SphereGeometry(1, 10, 12), R.cypress, V(x, h / 2 - .15, z), { ...PS, clay: CLAYTREE, edges: false, scale: V(.85, h / 2, .85) }); }
+function cypress(x, z, h = 7) { if (place('cypress', x, -.15, z, rnd() * 6.28, { h }, SITE, CLAYTREE)) return; twin(new THREE.SphereGeometry(1, 10, 12), R.cypress, V(x, h / 2 - .15, z), { ...PS, clay: CLAYTREE, edges: false, scale: V(.85, h / 2, .85) }); }
 seed = 5 + SEED;
 for (const [x, z, s] of [[-L / 2 - CANT - 5, Z0 + DZ + 3, 1.2], [L / 2 + 4, Z0 + 2, 1.1], [CX - 5, -15, 1.0], [CX + 3.8, -19, .9], [POOL.x1 + 3.5, POOL.z0 + 1, 1.15], [-L / 2 - 6, -12, 1.3], [L / 2 + 6, 13, 1.0]]) olive(x, z, s);
 for (let i = 0; i < 7; i++) cypress(-L / 2 - 9 - (i % 2) * 2, -24 + i * 4.2, 6.5 + rnd() * 2.5);
