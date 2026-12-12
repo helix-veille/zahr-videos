@@ -53,6 +53,6 @@ sort sans voix (bruitages seuls) : le signaler dans le compte rendu.
 - `createScheduledPost` : date `J T HH:00:00+01:00` (heure d'hiver ; +02:00 en été), info =
   `{"autoPublish":true,"draft":false,"text":"<caption>\n\n<hashtags séparés par des espaces>","providers":[{"network":"tiktok"}],
     "media":["<url mp4>"],"videoCoverMilliseconds":2400,"publicationDate":{"dateTime":"J THH:00:00","timezone":"Europe/Paris"},
-    "tiktokData":{"privacyOption":"PUBLIC_TO_EVERYONE","isAigc":true,"disableComment":false,"disableDuet":false,"disableStitch":false,
+    "tiktokData":{"title":"<titre court, obligatoire>","privacyOption":"PUBLIC_TO_EVERYONE","isAigc":true,"disableComment":false,"disableDuet":false,"disableStitch":false,
     "commercialContentOwnBrand":true,"commercialContentThirdParty":false,"autoAddMusic":false}}`
 - `isAigc: true` car la voix est générée par IA ; `commercialContentOwnBrand: true` car la vidéo fait la promotion de ZAHR.
