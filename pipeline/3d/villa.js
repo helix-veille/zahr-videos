@@ -19,7 +19,7 @@ import { Reflector } from 'three/addons/objects/Reflector.js';
 const Q = new URLSearchParams(location.search);
 const W = 1920, H = 1080, SCALE = +Q.get('s') || 1;
 const SPEC = window.SPEC || {};
-const FURN_YAW = { sectional: 0, lounger_arm: 0, island: 0, dining2: 0, officechair: 0, sofa: 0, bed: -Math.PI / 2, loungeset: Math.PI };
+const FURN_YAW = { sectional: 0, lounger_arm: 0, island: 0, dining2: 0, officechair: 0, sofa: 0, bed: -Math.PI / 2, loungeset: Math.PI, lounger: 0, kitchen: 0, desk: 0, fireplace: 0, barstool: 0 };
 const LOGO_P = ["M128 120L103.72 82.85A29 29 0 1 1 152.28 82.85Z", "M136 128L173.15 103.72A29 29 0 1 1 173.15 152.28Z",
   "M128 136L152.28 173.15A29 29 0 1 1 103.72 173.15Z", "M120 128L82.85 152.28A29 29 0 1 1 82.85 103.72Z"];
 let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -140,7 +140,7 @@ const NE = { edges: false }, LIT = { edges: false, shadow: false };
 
 // ---------- mobilier et végétation réels (modèles Sketchfab CC Attribution, crédits dans 3d/CREDITS.md)
 // Chaque modèle absent est remplacé par sa version dessinée par code : la vidéo sort toujours.
-const FURN_KEYS = ['sectional', 'sofa', 'lounger_arm', 'coffee', 'dining2', 'bed', 'officechair', 'olive', 'cypress', 'palmpot', 'monstera', 'gardenpot', 'pendant', 'floorlamp', 'bookcase', 'loungeset'];
+const FURN_KEYS = ['sectional', 'sofa', 'lounger_arm', 'coffee', 'dining2', 'bed', 'officechair', 'olive', 'cypress', 'palmpot', 'monstera', 'gardenpot', 'pendant', 'floorlamp', 'bookcase', 'loungeset', 'lounger', 'parasol', 'barstool', 'kitchen', 'lavender', 'bush', 'desk', 'rug', 'bollard', 'vase', 'books', 'fireplace', 'pouf'];
 const FM = {};
 { const ld = new GLTFLoader(); await Promise.all(FURN_KEYS.map(async k => { try { const g = await ld.loadAsync('/work/furn/' + k + '.glb'); FM[k] = prepModel(g.scene); } catch (e) { } })); }
 function prepModel(m) { m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); const size = bb.getSize(V(0, 0, 0)), ctr = bb.getCenter(V(0, 0, 0));
@@ -186,7 +186,7 @@ const IW = .15;
 for (const [x, door] of [[XS, Z0 + 2], [XK, Z0 + 2], [XB, Z0 + 1.5]]) { box(x - IW, 0, Z0, x + IW, H1, door, R.render, P); box(x - IW, 3, door, x + IW, H1, door + 1.4, R.render, P); box(x - IW, 0, door + 1.4, x + IW, H1, Z0 + DZ - 4.5, R.render, P); }
 // SÉJOUR : canapé en L, table basse marbre, tapis, fauteuils, cheminée suspendue, lampadaire
 { const sx = (-L / 2 + XS) / 2;
-  box(sx - 4, 0, Z0 + 4.2, sx + 3, .012, Z0 + 8.6, R.linen, { ...P, clay: CLAYF, edges: false });
+  if (!place('rug', sx - .6, .005, Z0 + 6.6, 0, { free: 1, w: 5.2, d: 4.0, h: .02 }, GF)) box(sx - 4, 0, Z0 + 4.2, sx + 3, .012, Z0 + 8.6, R.linen, { ...P, clay: CLAYF, edges: false });
   if (!place('sectional', sx - 1.2, 0, Z0 + 6.4, FURN_YAW.sectional, { w: 4.4 }, GF)) {
     box(sx - 3.6, 0, Z0 + 4.6, sx + 1.8, .42, Z0 + 5.5, R.fabric, P); box(sx - 3.6, .42, Z0 + 4.6, sx + 1.8, .85, Z0 + 4.85, R.fabric, P);
     box(sx - 3.6, 0, Z0 + 5.5, sx - 2.7, .42, Z0 + 8.2, R.fabric, P);
@@ -194,7 +194,8 @@ for (const [x, door] of [[XS, Z0 + 2], [XK, Z0 + 2], [XB, Z0 + 1.5]]) { box(x - 
   if (!place('coffee', sx - .6, 0, Z0 + 6.8, 0, { free: 1, w: 1.2, d: 1.2, h: .38 }, GF)) box(sx - 1.6, 0, Z0 + 6.2, sx + .4, .36, Z0 + 7.4, R.marble, P);
   for (const [dx, dz, a] of [[2.0, 7.0, -2.2], [2.2, 5.4, -1.2]]) if (!place('lounger_arm', sx + dx, 0, Z0 + dz, a + FURN_YAW.lounger_arm, { h: 1.15 }, GF)) rbox(.85, .7, .85, .2, R.fabric, V(sx + dx, .35, Z0 + dz), P);
   place('floorlamp', sx + 3.1, 0, Z0 + 4.4, 0, { h: 1.8 }, GF); place('monstera', -L / 2 + 1.1, 0, Z0 + DZ - 1.2, 0, { h: 1.6 }, GF); place('palmpot', XS - .9, 0, Z0 + DZ - 1.0, 0, { h: 2.1 }, GF);
-  box(-L / 2 + .2, .5, Z0 + 1.2, -L / 2 + .5, 2.6, Z0 + 3.2, R.dark, P); box(-L / 2 + .25, .7, Z0 + 1.5, -L / 2 + .55, 1.1, Z0 + 2.9, R.led, { ...P, ...LIT });
+  if (!place('fireplace', -L / 2 + 2.2, 0, Z0 + 2.2, FURN_YAW.fireplace + Math.PI / 2, { h: H1 }, GF)) { box(-L / 2 + .2, .5, Z0 + 1.2, -L / 2 + .5, 2.6, Z0 + 3.2, R.dark, P); box(-L / 2 + .25, .7, Z0 + 1.5, -L / 2 + .55, 1.1, Z0 + 2.9, R.led, { ...P, ...LIT }); }
+  place('pouf', sx + .9, 0, Z0 + 8.2, 0, { h: .42 }, GF); place('books', sx - .7, .38, Z0 + 6.7, .4, { w: .4 }, GF); place('vase', sx - .4, .38, Z0 + 6.5, 0, { h: .35 }, GF);
  }
 // HALL double hauteur + escalier suspendu (marches en porte-à-faux depuis un voile)
 box(XS + .5, 0, Z0 + .35, XS + .9, H1 + H2, Z0 + 4.4, GF_MAT, P);
@@ -204,15 +205,16 @@ box(XS + 2.1, .9, Z0 + .6, XS + 2.13, 4.5, Z0 + 4.3, R.glass, { ...P, clay: CLAY
 for (let i = 0; i < 9; i++) twin(new THREE.SphereGeometry(.09, 16, 12), R.ledW, V(HALLX + .6 + Math.cos(i) * .6, 3.4 + i * .28, Z0 + 2.4 + Math.sin(i * 1.7) * .6), { ...P, ...LIT });
 // CUISINE + SALLE À MANGER : îlot marbre, tabourets, table, chaises, suspension linéaire
 { const kx = (XK + XB) / 2;
-  box(XK + .4, 0, Z0 + .3, XB - .4, 2.4, Z0 + .95, R.oak, P); box(XK + .4, .9, Z0 + .3, XB - .4, .95, Z0 + 1.0, R.marble, P);
+  if (!place('kitchen', (XK + XB) / 2, 0, Z0 + .65, FURN_YAW.kitchen, { w: XB - XK - .8 }, GF)) { box(XK + .4, 0, Z0 + .3, XB - .4, 2.4, Z0 + .95, R.oak, P); box(XK + .4, .9, Z0 + .3, XB - .4, .95, Z0 + 1.0, R.marble, P); }
   if (!place('island', kx, 0, Z0 + 2.9, FURN_YAW.island, { w: 4.2 }, GF)) { box(kx - 2.2, 0, Z0 + 2.4, kx + 2.2, .92, Z0 + 3.4, R.oak, P); box(kx - 2.3, .92, Z0 + 2.35, kx + 2.3, .98, Z0 + 3.45, R.marble, P); }
-  for (let i = 0; i < 4; i++) rbox(.42, .7, .42, .12, R.dark, V(kx - 1.5 + i, .35, Z0 + 3.85), P);
+  for (let i = 0; i < 4; i++) if (!place('barstool', kx - 1.5 + i, 0, Z0 + 3.9, FURN_YAW.barstool, { h: .78 }, GF)) rbox(.42, .7, .42, .12, R.dark, V(kx - 1.5 + i, .35, Z0 + 3.85), P);
+  place('vase', kx + .9, .98, Z0 + 2.9, 0, { h: .4 }, GF);
   if (!place('dining2', kx, 0, Z0 + 6.6, FURN_YAW.dining2, { h: .95 }, GF)) { box(kx - 1.8, .72, Z0 + 6, kx + 1.8, .78, Z0 + 7.2, R.darkwood, P); box(kx - .2, 0, Z0 + 6.4, kx + .2, .72, Z0 + 6.8, R.darkwood, P);
     for (let i = 0; i < 3; i++) for (const s of [-1, 1]) rbox(.5, .85, .5, .12, R.fabric, V(kx - 1.2 + i * 1.2, .43, Z0 + 6.6 + s * 1.0), P); }
   place('pendant', kx, 1.85, Z0 + 6.6, 0, { w: 1.9 }, GF);
   box(kx - 1.6, 2.3, Z0 + 6.55, kx + 1.6, 2.34, Z0 + 6.65, R.ledW, { ...P, ...LIT }); }
 // BUREAU
-{ const bx = (XB + L / 2) / 2; box(bx - 1.2, .72, Z0 + 5.4, bx + 1.2, .76, Z0 + 6.3, R.darkwood, P); box(L / 2 - .5, 0, Z0 + .5, L / 2 - .2, 2.6, Z0 + 5, R.oak, P); if (!place('officechair', bx, 0, Z0 + 4.9, FURN_YAW.officechair, { h: 1.2 }, GF)) rbox(.6, 1, .6, .15, R.dark, V(bx, .5, Z0 + 4.9), P);
+{ const bx = (XB + L / 2) / 2; if (!place('desk', bx, 0, Z0 + 5.85, FURN_YAW.desk + Math.PI, { w: 2.0 }, GF)) box(bx - 1.2, .72, Z0 + 5.4, bx + 1.2, .76, Z0 + 6.3, R.darkwood, P); box(L / 2 - .5, 0, Z0 + .5, L / 2 - .2, 2.6, Z0 + 5, R.oak, P); if (!place('officechair', bx, 0, Z0 + 4.9, FURN_YAW.officechair, { h: 1.2 }, GF)) rbox(.6, 1, .6, .15, R.dark, V(bx, .5, Z0 + 4.9), P);
   place('sofa', bx, 0, Z0 + 8.6, FURN_YAW.sofa + Math.PI, { w: 2.2 }, GF); place('bookcase', L / 2 - .7, 0, Z0 + 2.6, 0, { h: 2.6 }, GF); }
 // étiquettes du plan (maquette)
 function floorLabel(txt, sub, x, z, w = 5, parent = LABELS) {
@@ -284,7 +286,8 @@ poolTint.rotation.x = -Math.PI / 2; poolTint.position.copy(mirror.position).add(
 const poolClay = new THREE.Mesh(new THREE.PlaneGeometry(poolW, poolD), CLAYG); poolClay.rotation.x = -Math.PI / 2; poolClay.position.copy(mirror.position); SITE.add(poolClay);
 box(POOL.x0 - .3, -.04, POOL.z1 - .04, POOL.x1 + .3, .0, POOL.z1 + .04, R.led, { ...PS, ...LIT });
 // transats + salon extérieur + parasol
-for (let i = 0; i < 4; i++) { const x = POOL.x0 + 1 + i * 2.1; box(x, 0, POOL.z0 - 3.2, x + .8, .3, POOL.z0 - 1.2, R.oak, PS); rbox(.75, .1, 1.6, .04, R.linen, V(x + .4, .35, POOL.z0 - 2.1), PS); }
+for (let i = 0; i < 4; i++) { const x = POOL.x0 + 1 + i * 2.1; if (!place('lounger', x + .4, 0, POOL.z0 - 2.2, FURN_YAW.lounger, { d: 2.0 }, SITE)) { box(x, 0, POOL.z0 - 3.2, x + .8, .3, POOL.z0 - 1.2, R.oak, PS); rbox(.75, .1, 1.6, .04, R.linen, V(x + .4, .35, POOL.z0 - 2.1), PS); } }
+place('parasol', POOL.x0 + 4.6, 0, POOL.z0 - 2.6, .3, { h: 2.9 }, SITE);
 for (const x of [POOL.x0 - .2, POOL.x1 + .6]) place('gardenpot', x, 0, POOL.z0 - 3.6, 0, { h: 1.0 }, SITE);
 if (!place('loungeset', -L / 2 - CANT + 2.6, 0, Z0 + DZ + 2.9, FURN_YAW.loungeset, { w: 4.0 }, SITE)) { box(-L / 2 - CANT + .2, 0, Z0 + DZ + 1.2, -L / 2 - CANT + 3.4, .4, Z0 + DZ + 2.1, R.linen, PS); box(-L / 2 - CANT + .2, 0, Z0 + DZ + 2.1, -L / 2 - CANT + 1.1, .4, Z0 + DZ + 4.6, R.linen, PS);
   box(-L / 2 - CANT + 1.6, 0, Z0 + DZ + 2.8, -L / 2 - CANT + 2.8, .35, Z0 + DZ + 4, R.stone, PS); }
@@ -296,7 +299,7 @@ box(CX - 2.6, -.15, SZ0, CX + 2.6, -.1, -22, R.gravel, { ...PS, clay: CLAYF, edg
 for (const s of [-1, 1]) box(CX + s * 2.9 - .3, -.15, SZ0, CX + s * 2.9 + .3, .7, -23, R.stone, PS);
 wallX(-22, CX - 9, CX - 2.6, -.15, .9, R.stone, PS); wallX(-22, CX + 2.6, GX1, -.15, .9, R.stone, PS);
 // bornes lumineuses le long de l'allée
-for (let z = -44; z < -22; z += 4) for (const s of [-1, 1]) { box(CX + s * 3.4 - .08, -.1, z - .08, CX + s * 3.4 + .08, .6, z + .08, R.dark, { ...PS, edges: false }); box(CX + s * 3.4 - .085, .42, z - .085, CX + s * 3.4 + .085, .52, z + .085, R.led, { ...PS, ...LIT }); }
+for (let z = -44; z < -22; z += 4) for (const s of [-1, 1]) { if (!place('bollard', CX + s * 3.4, -.1, z, 0, { h: .75 }, SITE)) box(CX + s * 3.4 - .08, -.1, z - .08, CX + s * 3.4 + .08, .6, z + .08, R.dark, { ...PS, edges: false }); box(CX + s * 3.4 - .085, .42, z - .085, CX + s * 3.4 + .085, .52, z + .085, R.led, { ...PS, ...LIT }); }
 // falaise + mer + collines (couleurs pilotées par la part de réel)
 const sea = new THREE.Mesh(new THREE.PlaneGeometry(6000, 3000), new THREE.MeshStandardMaterial({ color: '#e7e6e1', roughness: .25, metalness: .2, envMapIntensity: 1.2 }));
 sea.rotation.x = -Math.PI / 2; sea.position.set(0, -38, 1520); scene.add(sea);
@@ -313,10 +316,12 @@ seed = 5 + SEED;
 for (const [x, z, s] of [[-L / 2 - CANT - 5, Z0 + DZ + 3, 1.2], [L / 2 + 4, Z0 + 2, 1.1], [CX - 5, -15, 1.0], [CX + 3.8, -19, .9], [POOL.x1 + 3.5, POOL.z0 + 1, 1.15], [-L / 2 - 6, -12, 1.3], [L / 2 + 6, 13, 1.0]]) olive(x, z, s);
 for (let i = 0; i < 7; i++) cypress(-L / 2 - 9 - (i % 2) * 2, -24 + i * 4.2, 6.5 + rnd() * 2.5);
 for (let i = 0; i < 6; i++) cypress(GX1 + 3 + (i % 2) * 1.8, -26 + i * 3.6, 6 + rnd() * 2);
-{ const g = new THREE.SphereGeometry(.28, 8, 6); const pts = []; seed = 31;
+if (FM.lavender) { seed = 31; for (let i = 0; i < 14; i++) { place('lavender', CX - 5.6 + (i % 2) * 1.2, -.12, -20.5 + Math.floor(i / 2) * 1.9, rnd() * 6, { h: .7 }, SITE, CLAYTREE); place('lavender', GX0 - 1.4, -.12, -20.5 + i * .95, rnd() * 6, { h: .7 }, SITE, CLAYTREE); } }
+else { const g = new THREE.SphereGeometry(.28, 8, 6); const pts = []; seed = 31;
   for (let i = 0; i < 90; i++) pts.push([CX - 6.4 + rnd() * 2.6, -21 + rnd() * 13]); for (let i = 0; i < 70; i++) pts.push([GX0 - 2.2 + rnd() * 1.6, -21 + rnd() * 13]);
   for (const [mat, real] of [[R.lav, true], [CLAYTREE, false]]) { const im = new THREE.InstancedMesh(g, mat, pts.length); const m4 = new THREE.Matrix4();
-    pts.forEach(([x, z], i) => { m4.makeScale(1, .7, 1).setPosition(x, .05, z); im.setMatrixAt(i, m4); }); im.castShadow = true; SITE.add(im); TW.push({ c: real ? null : im, r: real ? im : null, parent: SITE, z: -14, ext: 9 }); } }
+    pts.forEach(([x, z], i) => { m4.makeScale(1, .7, 1).setPosition(x, .05, z); im.setMatrixAt(i, m4); }); im.castShadow = true; SITE.add(im); TW.push({ c: real ? null : im, r: real ? im : null, parent: SITE, z: -14, ext: 9 }); } } }
+for (const [x, z] of [[L / 2 + 2.2, Z0 + 6], [-L / 2 - CANT - 2.5, Z0 - 1], [CX + 4.2, -23.2], [CX - 4.2, -23.2], [POOL.x1 + 2, POOL.z1 + .8]]) place('bush', x, -.12, z, x, { h: 1.3 }, SITE, CLAYTREE);
 box(-SX + 1, -.15, SZ0 + 1, -SX + 2.2, 1.4, SZ1 - 2, R.hedge, { ...PS, edges: false }); box(SX - 2.2, -.15, SZ0 + 1, SX - 1, 1.4, SZ1 - 2, R.hedge, { ...PS, edges: false });
 
 // plan masse : nom du projet, nord, échelle (maquette seulement)

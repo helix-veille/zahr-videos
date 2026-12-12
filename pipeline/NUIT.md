@@ -95,6 +95,15 @@ Textes : `kicker` / `title` (`|` = ligne) / `sub` ; jetons remplacés automatiqu
 Exemple complet : `videos/3d-test/3-villa.json`. Rendu : environ 30 à 40 min par villa.
 Voitures : modèles Sketchfab CC Attribution, logos des marques masqués (`pipeline/3d/cars.sh` les télécharge).
 
+## Règle de Redha : un vrai modèle 3D d'abord (12/12)
+Pour **tout** élément qu'on veut mettre dans une scène (meuble, plante, objet, voiture, lampe, décor), chercher d'abord
+un modèle existant sur Sketchfab avant de le dessiner par code :
+`curl -s "https://api.sketchfab.com/v3/search?type=models&downloadable=true&sort_by=-likeCount&max_face_count=80000&q=<mots>"`
+(clé ajoutée par le proxy). Garder uniquement CC Attribution ou CC0 (jamais NonCommercial / NoDerivs / Standard), moins
+de ~80 000 faces (rendu logiciel), puis l'ajouter à `3d/furn.sh` (téléchargement) et à `3d/CREDITS.md`, le vérifier sur
+une image test (taille, orientation) et le placer avec `place(clé, x, y, z, angle, {h|w|d}, groupe)` dans `villa.js`.
+Sketchfab limite le rythme (erreur 429) : espacer les téléchargements. Si un modèle manque, la version dessinée sert.
+
 ## Synchro voix / image (ancien format court)
 Ne plus écrire `voice` d'un bloc : chaque plan porte sa phrase dans `say`. `make_video.js` assemble la voix et fait
 commencer chaque plan quand sa phrase commence (horodatage ElevenLabs). L'accroche reste à l'écran exactement le temps
