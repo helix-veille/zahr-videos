@@ -391,7 +391,7 @@ composer.addPass(new OutputPass());
 // ---------- shots
 const SPEC = window.SPEC || {};
 const END_LEN = 3.0, WEIGHT = { intro: 1, skim: 1.15, cards: 1.25, plan: 1.7, flow: 1.5, screen: 1, maquette: 2, layers: 1.5 };
-window.DURATION = clamp(SPEC.duration || 12.5, 10.4, 15);
+window.DURATION = clamp(SPEC.duration || 12.5, 10.4, 50);
 const T1 = SPEC.endAt || window.DURATION - END_LEN;
 const BEATS = (SPEC.beats || [{ shot: 'intro' }]).map(b => ({ ...b }));
 if (SPEC.timing && SPEC.timing.length === BEATS.length) { BEATS.forEach((b, i) => { b.t0 = i ? SPEC.timing[i] : 0; b.t1 = i < BEATS.length - 1 ? SPEC.timing[i + 1] : T1; }); }

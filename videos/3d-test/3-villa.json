@@ -1,0 +1,24 @@
+{
+ "engine": "villa",
+ "id": "3-villa",
+ "seed": 3,
+ "hook": "Ce projet|n'existe *pas *encore.",
+ "beats": [
+  {"shot": "top", "dur": 3.6, "say": "Ce projet n'existe pas encore."},
+  {"shot": "roofOff", "dur": 4.2, "kicker": "01 · Le plan", "title": "chaque pièce|pensée", "sub": "Séjour · Hall · Cuisine"},
+  {"shot": "axo", "dur": 4.2, "kicker": "02 · Étude d'ombres", "title": "la lumière|du Var", "sub": "Orientation plein sud"},
+  {"shot": "detail", "dur": 3.4, "kicker": "03 · Porte-à-faux", "title": "{cant} mètres|dans le vide", "sub": "Maquette · éch. 1:200"},
+  {"shot": "reveal", "dur": 5.0, "say": "Et pourtant, vous y êtes déjà.", "kicker": "Et pourtant", "title": "vous y êtes|déjà.", "sub": "Éch. 1:1"},
+  {"shot": "arrival", "dur": 4.2, "kicker": "04 · L'arrivée", "title": "la cour", "sub": "Gravier · Oliviers"},
+  {"shot": "garage", "dur": 3.6, "kicker": "05 · Le garage", "title": "la galerie", "sub": "3 voitures"},
+  {"shot": "hall", "dur": 3.2, "kicker": "06 · Le hall", "title": "double|hauteur", "sub": "Escalier suspendu"},
+  {"shot": "living", "dur": 3.8, "say": "Chaque matière, chaque lumière.", "kicker": "07 · Le séjour", "title": "la baie", "sub": "{L} m vitrés"},
+  {"shot": "suite", "dur": 3.4, "kicker": "08 · La suite", "title": "le coucher|de soleil", "sub": "Pignon vitré"},
+  {"shot": "pool", "dur": 4.0, "kicker": "09 · La piscine", "title": "à débordement", "sub": "{pool} m · vue mer"},
+  {"shot": "end", "dur": 5.0, "say": "ZAHR donne vie à vos projets immobiliers.", "title": "On donne vie|à vos *projets *immobiliers."}
+ ],
+ "cta": "zahr.fr",
+ "title": "Ce projet n'existe pas encore",
+ "caption": "Une villa dessinée en maquette blanche… puis rendue réelle, à l'heure bleue. Promoteurs, architectes, agences : on donne vie à vos projets immobiliers avant le premier coup de pelle. 👉 zahr.fr",
+ "hashtags": ["#immobilier", "#architecture", "#villa", "#3d", "#visitevirtuelle", "#promoteurimmobilier", "#zahr"]
+}

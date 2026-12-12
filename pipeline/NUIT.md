@@ -5,7 +5,8 @@ table en bois, faible profondeur de champ, caméra rasante, traînée néon, car
 néon), avec une **accroche dès la première image**, pour **vendre** les offres ZAHR. Sujets : tout l'univers ZAHR, pas
 seulement les sites. Moteur : `pipeline/3d/scene.js` (Three.js), lancé par `make_video.js` quand `"engine":"3d"`.
 
-Règles : 16:9 1920×1080, 10,4–15 s, voix Charlie (ElevenLabs), bruitages Earshot. Rien d'inventé : uniquement les faits
+Règles : 16:9 1920×1080, **30 à 45 s** (demande du 12/12 : « trop rapide, pas de détails »), 8 à 12 plans posés,
+voix Charlie (ElevenLabs) **rare** (accroche, bascule, fin), bande-son synthétisée (`music.py`) + bruitages Earshot. Rien d'inventé : uniquement les faits
 ci-dessous (relire `zahr.fr` si un doute). Pas de faux avis, pas de faux chiffres présentés comme réels (les écrans de
 démonstration portent « données d'exemple »). Jamais de clé dans un fichier, une vidéo ou une légende.
 
@@ -14,6 +15,9 @@ démonstration portent « données d'exemple »). Jamais de clé dans un fichier
 1. `git pull`. Si Metricool a déjà 4 posts TikTok le jour J, ne rien refaire.
 2. Lire les scripts des 6 derniers jours (`videos/*/`) : ne pas répéter une accroche, un angle ou un enchaînement de plans.
 3. Écrire 4 scripts `videos/J/N-sujet.json` (N = 1..4 → 10 h, 13 h, 17 h, 20 h), 4 angles **différents**.
+   **Chaque nuit, une des 4 est une vidéo « projet immobilier » `"engine":"villa"`** (créneau qui change d'un jour à
+   l'autre), avec une `seed` jamais utilisée : chaque seed génère une autre villa (longueur, porte-à-faux, matériaux
+   travertin / béton / basalte, végétation, nom). Les 3 autres : moteur téléphone `"engine":"3d"` en format long.
 4. `bash pipeline/nightly.sh J` (installe Earshot et three.js si besoin, capture zahr.fr, rend les vidéos).
 5. Vérifier 4 images par vidéo (`ffmpeg -ss T -i v.mp4 -frames:v 1`) : accroche lisible, pas de halo blanc, textes non coupés.
 6. `git add videos/J pipeline/usage.json && git commit && git push` sur la branche de travail.
@@ -71,7 +75,27 @@ Plans (`shot`) — chaque plan peut avoir `cap` (sous-titre motion design, `|` =
 Écran (`screen`) : soit `{"img":"m_zahr.png","scroll":0.3}` (capture mobile : m_zahr, m_restaurant, m_mode, m_shining),
 soit une interface `{"app":"ZAHR Pilote","title":"…","sub":"…","kpis":[[l,v]…],"rows":[[titre, détail, valeur?]…],"example":true}`.
 
-## Synchro voix / image (obligatoire)
+## Format long piloté par l'image (obligatoire depuis le 12/12)
+Chaque plan a une durée `dur` (3 à 5 s). Une phrase `say` (facultative) est lue au début de son plan ; le plan s'allonge
+si la phrase est plus longue. 3 ou 4 phrases par vidéo au plus. Quota : villa ≤ 115 caractères de voix, téléphone
+≤ 65 (+ `endSay` compris). Pour le moteur téléphone : 8 à 10 plans (on peut réutiliser `skim`, `cards`, `screen`,
+`flow`, `plan` avec des écrans et des cartes différents), `endSay` = phrase de la carte de fin, la carte de fin
+(3,6 s) est ajoutée automatiquement.
+
+## Format « villa » (`"engine":"villa"`, scène `3d/villa.html`) — LE format immobilier
+Plans disponibles, dans cet ordre de préférence (garder `top` en premier, `reveal` au milieu, `end` à la fin) :
+`top` (plan masse, la maquette se construit, accroche) · `roofOff` (les toits s'envolent : plan meublé, étiquettes) ·
+`axo` (orbite axonométrique, étude d'ombres) · `detail` (porte-à-faux en maquette) · `reveal` (vague de lumière :
+maquette → réel, heure bleue) · `arrival` (la Lamborghini Revuelto arrive dans la cour, phares allumés) · `garage`
+(galerie : Porsche 911 et BMW M4) · `hall` (double hauteur, escalier suspendu) · `living` (séjour, baie sur la piscine)
+· `suite` (suite dans le porte-à-faux, coucher de soleil) · `pool` (piscine à débordement, façade qui se reflète) · `end`.
+Textes : `kicker` / `title` (`|` = ligne) / `sub` ; jetons remplacés automatiquement : `{cant}` (porte-à-faux en m),
+`{L}` (longueur de la baie), `{pool}` (longueur du bassin), `{name}`, `{place}`. Options : `seed`, `name`, `place`,
+`palette` (0 travertin, 1 béton, 2 basalte), `cars` (couleurs : `{"revuelto":null,"porsche911":"#d9d3c5","m4":"#1d2b45","serie1":"#e8e8e4"}`).
+Exemple complet : `videos/3d-test/3-villa.json`. Rendu : environ 30 à 40 min par villa.
+Voitures : modèles Sketchfab CC Attribution, logos des marques masqués (`pipeline/3d/cars.sh` les télécharge).
+
+## Synchro voix / image (ancien format court)
 Ne plus écrire `voice` d'un bloc : chaque plan porte sa phrase dans `say`. `make_video.js` assemble la voix et fait
 commencer chaque plan quand sa phrase commence (horodatage ElevenLabs). L'accroche reste à l'écran exactement le temps
 de la première phrase. Une phrase = ce qu'on voit à l'image à ce moment-là.
