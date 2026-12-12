@@ -1,58 +1,87 @@
-# Production de nuit — 4 vidéos TikTok ZAHR
+# Production de nuit — 4 TikTok ZAHR en 3D
 
-Rappel des règles du kit (validé par Redha le 12/12/2026) : 16:9 1920×1080, 10–15 s, style « morph », voix Charlie
-(ElevenLabs), bruitages Earshot, fin sur ZAHR + zahr.fr. Pas de promesse non prouvable, pas de faux avis, pas de faux chiffres
-présentés comme réels. Ne jamais écrire de clé dans un fichier, une vidéo ou une légende (les clés sont fournies par
-l'environnement).
+Demande de Redha (12/12/2026) : uniquement des vidéos **3D + motion design** dans l'esprit de sa référence (téléphone 3D sur
+table en bois, faible profondeur de champ, caméra rasante, traînée néon, cartes qui sortent de l'écran, logo dessiné au
+néon), avec une **accroche dès la première image**, pour **vendre** les offres ZAHR. Sujets : tout l'univers ZAHR, pas
+seulement les sites. Moteur : `pipeline/3d/scene.js` (Three.js), lancé par `make_video.js` quand `"engine":"3d"`.
 
-## Étapes (jour J = la date du jour à Paris au moment du lancement, 2 h 47 : les vidéos sortent le jour même)
+Règles : 16:9 1920×1080, 10,4–15 s, voix Charlie (ElevenLabs), bruitages Earshot. Rien d'inventé : uniquement les faits
+ci-dessous (relire `zahr.fr` si un doute). Pas de faux avis, pas de faux chiffres présentés comme réels (les écrans de
+démonstration portent « données d'exemple »). Jamais de clé dans un fichier, une vidéo ou une légende.
 
-1. `git pull`. Si `videos/J/` contient déjà 4 `.mp4` **et** que Metricool a déjà 4 posts TikTok ce jour-là, ne rien refaire.
-2. Lire `videos/*/` des 6 derniers jours pour ne pas répéter un sujet, une accroche ou un site trop tôt.
-3. Écrire 4 scripts `videos/J/N-sujet.json` (N = 1..4 → 10 h, 13 h, 17 h, 20 h), 4 sujets **différents** pris dans :
-   sites (hôtel, spa, mode, restaurant, Shining Cars), la 3D de zahr.fr, réservation en ligne, veille prospects,
-   ZAHR Pilote (tableau de bord), rappels/notifications, avant/après d'un vieux site.
-4. `bash pipeline/nightly.sh J` (installe Earshot si besoin, capture zahr.fr, fabrique les vidéos + couvertures `.jpg`).
-5. Regarder 3 ou 4 images par vidéo (`PREVIEW=1.5 node pipeline/make_video.js …` ne consomme pas de voix) ; corriger un
-   texte qui déborde ou un plan vide.
+## Étapes (jour J = date du jour à Paris au lancement, 2 h 47 : les vidéos sortent le jour même)
+
+1. `git pull`. Si Metricool a déjà 4 posts TikTok le jour J, ne rien refaire.
+2. Lire les scripts des 6 derniers jours (`videos/*/`) : ne pas répéter une accroche, un angle ou un enchaînement de plans.
+3. Écrire 4 scripts `videos/J/N-sujet.json` (N = 1..4 → 10 h, 13 h, 17 h, 20 h), 4 angles **différents**.
+4. `bash pipeline/nightly.sh J` (installe Earshot et three.js si besoin, capture zahr.fr, rend les vidéos).
+5. Vérifier 4 images par vidéo (`ffmpeg -ss T -i v.mp4 -frames:v 1`) : accroche lisible, pas de halo blanc, textes non coupés.
 6. `git add videos/J pipeline/usage.json && git commit && git push` sur la branche de travail.
 7. Programmer chaque vidéo dans Metricool (voir plus bas), puis vérifier avec `getScheduledPosts`.
 
-## Format d'un script
+## Faits ZAHR (source : zahr.fr, décembre 2026)
+
+- Redha, agence web dans le Var : Toulon, Hyères, La Crau, Brignoles, Puget-Ville. Un seul interlocuteur, du premier message
+  à la mise en ligne. Devis gratuit, réponse dans la semaine. WhatsApp, contact.zahrdigital@gmail.com, Instagram @zahr.digital.
+- zahr.fr est une **maison à visiter à 360°, une pièce par métier** : le hall (accueil), la galerie (sites internet),
+  le bureau (outil de gestion), l'observatoire (automatisations), l'atelier (identité de marque), le garage (tarifs),
+  le jardin (méthode et contact).
+- Sites internet : 24 sites exemples (du burger au cabinet dentaire), pensés d'abord pour le téléphone, visibles sur Google,
+  réservation ou contact en un geste. **En ligne en une semaine. Dès 1 200 €, payés une seule fois.**
+- Offres : **Essentiel 1 200 €** (une page soignée) · **Signature 1 690 €** (site complet en 3D, réservation sur WhatsApp) ·
+  **Prestige 2 490 €** (votre produit ou votre lieu modélisé en 3D, plusieurs pages). Puis 100 €/an (hébergement, sécurité,
+  suivi). Acompte de 30 %.
+- **ZAHR Pilote** (outil de gestion) : devis, factures et clients au même endroit ; relances, banque et trésorerie,
+  TVA et URSSAF, suivi de chaque projet.
+- **Automatisations** : veille et alertes, rappels clients la veille d'un rendez-vous, devis et relances pré-remplis, avis
+  Google demandés au bon moment. Sur mesure : 2 000 à 2 500 €, puis 100 €/an.
+- **Identité de marque** : logo, couleurs, kit Instagram, cartes de visite avec QR code et puce NFC.
+- **3D** : lieux et produits modélisés en 3D (offre Prestige), plans d'architecte montés en 3D, pubs 3D (motion design).
+- Réalisations montrables : zahr.fr, Shining Cars (détailing auto, Var), exemples hôtel, spa, mode, restaurant.
+
+## Écrire un script qui vend
+
+- `hook` : 3 à 6 mots, question ou promesse forte, visible dès l'image 0 (`|` = retour à la ligne, `*mot` = mot en néon).
+  Angles possibles : « Votre site peut-il *faire ça ? », « Votre agenda se remplit *tout seul ? », « Un site en ligne en
+  *une semaine », « Vos clients oublient leurs *rendez-vous ? », « Votre lieu, *en 3D ». Jamais deux fois la même.
+- `voice` : 70–80 caractères, commence par l'accroche, finit par une offre ou « C'est ZAHR. ».
+- Une seule idée par vidéo, un bénéfice client clair, un prix ou un délai réel quand ça aide (« dès 1 200 € », « en une semaine »).
+- `cta` (bouton final) : `zahr.fr ↗`, `Devis gratuit ↗` ou `Visitez la maison ↗`.
+- `caption` : 1–2 phrases vraies + appel à l'action ; `title` (obligatoire pour TikTok) ; 5–7 hashtags.
+
+## Format d'un script 3D
 
 ```json
-{"id":"J-1-sujet","subject":"sites","slot":"10:00",
- "voice":"Texte lu par Charlie, 70 à 85 caractères maximum.",
- "beats":[ {"type":"title","text":"Accroche avec un *mot en vert"}, … 3 à 5 plans … ],
- "caption":"Légende TikTok, une ou deux phrases vraies.",
- "hashtags":["#siteinternet","#zahr", "… 5 à 7 au total"]}
+{"engine":"3d","id":"J-1-sujet","hook":"Votre site|peut-il *faire ça ?",
+ "voice":"Votre site peut-il faire ça ? Une maison en 3D, des automatisations. C'est ZAHR.",
+ "beats":[ … 3 à 5 plans … ], "cta":"zahr.fr ↗",
+ "title":"…","caption":"…","hashtags":["#siteinternet","#zahr","…"]}
 ```
 
-Plans disponibles (`pipeline/engine.html`), images = fichiers du dossier de travail :
-- `title` {text, sub} — accroche, `*mot` = mot en vert
-- `site` {img:"s_x.png", name, url, meta:[[titre, valeur | "ok:valeur"]]} — carte du site
-- `big` {img:"l_x.png" ou "s_x.png", url} — capture en GRAND dans un navigateur, défilement
-- `phone` {img:"m_x.png", img2?, label, sub} — version mobile (m_ existe pour zahr, restaurant, mode, shining)
-- `notif` {items:[{title, sub, time}]} — 1 à 3 notifications (rappels, réservations)
-- `ring` {small, title, value, pct, side:[…]} — anneau du tableau de bord
-- `dash` {title, kpis:[[libellé, valeur]], bars:[0..1], menu, active} — ZAHR Pilote (marqué « données d'exemple »)
-- `list` {small, title, rows:[[type de commerce, ville, signal]]} — veille prospects (jamais de vrai nom de commerce)
-- `prompt` {q, text, chips} — saisie tapée
-- `compare` {img} — avant (vieux site fictif) / après (capture)
-- `button` {text} — bouton final ; `nav` {items, cta}
-Captures : s_zahr, s_restaurant, s_mode, s_hotel, s_spa, s_shining (+ l_ et m_ selon disponibilité).
+Plans (`shot`) — chaque plan peut avoir `cap` (sous-titre motion design, `|` = retour à la ligne) :
+- `intro` : descente sur le téléphone posé sur la table, contour néon. `screen` = ce qu'affiche l'écran.
+- `skim` : caméra rasante sur l'écran, la ligne active s'allume en néon.
+- `cards` : `cards:[{title,sub,value?}]` (1 à 3) sortent de l'écran en 3D.
+- `screen` : vue de dessus de l'écran.
+- `plan` : plan d'architecte tracé au néon, les murs montent, étiquettes des pièces. `rooms:[[nom, rôle]…]` (6 max ;
+  par défaut les pièces de la maison ZAHR).
+- `flow` : `steps:[[titre, détail]…]` (3 à 5 tuiles) reliées par le néon — automatisations, méthode, étapes d'un projet.
+- Fin automatique : traînée néon → logo ZAHR dessiné au néon + bouton `cta`.
+
+Écran (`screen`) : soit `{"img":"m_zahr.png","scroll":0.3}` (capture mobile : m_zahr, m_restaurant, m_mode, m_shining),
+soit une interface `{"app":"ZAHR Pilote","title":"…","sub":"…","kpis":[[l,v]…],"rows":[[titre, détail, valeur?]…],"example":true}`.
 
 ## Quota voix
-Offre gratuite ElevenLabs : 10 000 caractères / mois. 4 vidéos × 31 jours × 80 caractères ≈ 9 900 : rester entre 70 et
-80 caractères par voix. `pipeline/usage.json` compte les caractères du mois. Si ElevenLabs refuse (quota), la vidéo
-sort sans voix (bruitages seuls) : le signaler dans le compte rendu.
+Offre gratuite ElevenLabs : 10 000 caractères / mois ≈ 80 caractères par vidéo. `pipeline/usage.json` compte le mois.
+Les voix sont gardées en cache (`<travail>/voices/`) : un nouveau rendu ne reconsomme rien. Si ElevenLabs refuse
+(quota), la vidéo sort sans voix : le signaler dans le compte rendu.
 
 ## Metricool
 - Marque zahr.digital : blogId `8268061`, fuseau `Europe/Paris`, réseau `tiktok`.
 - Média : `https://raw.githubusercontent.com/helix-veille/zahr-videos/<branche>/videos/J/N-sujet.mp4` (dépôt public).
-- `createScheduledPost` : date `J T HH:00:00+01:00` (heure d'hiver ; +02:00 en été), info =
-  `{"autoPublish":true,"draft":false,"text":"<caption>\n\n<hashtags séparés par des espaces>","providers":[{"network":"tiktok"}],
-    "media":["<url mp4>"],"videoCoverMilliseconds":2400,"publicationDate":{"dateTime":"J THH:00:00","timezone":"Europe/Paris"},
-    "tiktokData":{"title":"<titre court, obligatoire>","privacyOption":"PUBLIC_TO_EVERYONE","isAigc":true,"disableComment":false,"disableDuet":false,"disableStitch":false,
-    "commercialContentOwnBrand":true,"commercialContentThirdParty":false,"autoAddMusic":false}}`
-- `isAigc: true` car la voix est générée par IA ; `commercialContentOwnBrand: true` car la vidéo fait la promotion de ZAHR.
+- `createScheduledPost` : date `J THH:00:00+01:00` (heure d'hiver ; +02:00 en été), info =
+  `{"autoPublish":true,"draft":false,"text":"<caption>\n\n<hashtags>","providers":[{"network":"tiktok"}],
+    "media":["<url mp4>"],"videoCoverMilliseconds":900,"publicationDate":{"dateTime":"J THH:00:00","timezone":"Europe/Paris"},
+    "tiktokData":{"title":"<title>","privacyOption":"PUBLIC_TO_EVERYONE","isAigc":true,"disableComment":false,"disableDuet":false,
+    "disableStitch":false,"commercialContentOwnBrand":true,"commercialContentThirdParty":false,"autoAddMusic":false}}`
+- Couverture à 0,9 s : l'accroche est à l'écran.

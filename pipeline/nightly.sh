@@ -4,6 +4,7 @@
 set -euo pipefail
 DAY="$1"; ROOT="$(cd "$(dirname "$0")/.." && pwd)"; cd "$ROOT"
 command -v earshot >/dev/null || pip install -q "earshot @ git+https://github.com/Leonxlnx/earshot"
+[ -d pipeline/3d/node_modules/three ] || (cd pipeline/3d && npm install --silent)
 WORK="${WORK:-/tmp/zahr-work}"; mkdir -p "$WORK"; cp pipeline/assets/*.png "$WORK/"
 node pipeline/capture.js "$WORK" || echo "captures : on garde les images du kit"
 for f in videos/"$DAY"/*.json; do

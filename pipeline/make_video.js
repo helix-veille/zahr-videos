@@ -1,4 +1,4 @@
-// Fabrique une vidéo TikTok ZAHR 16:9 au style « morph » à partir d'un script JSON.
+// Fabrique une vidéo TikTok ZAHR 16:9 à partir d'un script JSON : moteur « morph » (engine.html) ou 3D (3d/scene.html, "engine":"3d").
 // Usage : node pipeline/make_video.js <spec.json> <dossier_travail> <sortie.mp4>
 // Le dossier de travail doit contenir les captures (s_*.png, m_*.png, l_*.png).
 // Voix : ElevenLabs (Charlie) — la clé est fournie par l'environnement (proxy), jamais écrite ici.
@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path'),{execFileSync}=require('child_proces
 const {chromium}=require('playwright');
 const [specPath,work,outMp4]=process.argv.slice(2);
 const spec=JSON.parse(fs.readFileSync(specPath,'utf8'));
-const ROOT=__dirname;const VOICE_ID='IKne3meq5aSn9XLyUdCD';const VOICE_DELAY=.35;
+const ROOT=__dirname;const VOICE_ID='IKne3meq5aSn9XLyUdCD';const IS3D=spec.engine==='3d';const VOICE_DELAY=IS3D?.15:.35;
 const SFX={whoosh:'whoosh/fast',pop:'pop/soft',click:'click/mouse',success:'success/rise',impact:'boom/deep',braam:'braam/swell',riser:'rise/air'};
 const sh=(cmd,args)=>{try{return execFileSync(cmd,args,{stdio:['ignore','pipe','pipe'],maxBuffer:1<<26}).toString()}catch(e){throw new Error(cmd+' a échoué :\n'+String(e.stderr||'').slice(-1500))}};
 const id=path.basename(outMp4,'.mp4');const tmp=path.join(work,'tmp_'+id);fs.mkdirSync(tmp,{recursive:true});
@@ -37,8 +37,9 @@ function sfx(){const d=path.join(work,'sfx');fs.mkdirSync(d,{recursive:true});
 (async()=>{
   const v=process.env.PREVIEW?null:await voice();
   if(!v)console.error('⚠ pas de voix : vidéo produite avec bruitages seuls');
-  const duration=Math.max(10.4,Math.min(15,v?v.dur+VOICE_DELAY+2.2:12));
+  const duration=Math.max(10.4,Math.min(15,v?v.dur+VOICE_DELAY+(IS3D?2.6:2.2):12.5));
   const sfxDir=sfx();
+  if(IS3D)return finish(await render3d(duration),v,sfxDir);
   // page : moteur + script injecté, dans le dossier des captures
   const html=fs.readFileSync(path.join(ROOT,'engine.html'),'utf8').replace('<script>',`<script>window.SPEC=${JSON.stringify({...spec,duration}).replace(/</g,'\\u003c')};</script><script>`);
   const page=path.join(work,`page_${id}.html`);fs.writeFileSync(page,html);
@@ -51,6 +52,31 @@ function sfx(){const d=path.join(work,'sfx');fs.mkdirSync(d,{recursive:true});
   const fr=path.join(tmp,'fr');fs.mkdirSync(fr,{recursive:true});const fps=60,N=Math.round(D*fps);
   for(let i=0;i<N;i++){await p.evaluate(t=>render(t),i/fps);await p.screenshot({path:path.join(fr,String(i).padStart(4,'0')+'.jpg'),type:'jpeg',quality:88})}
   await b.close();
+  await finish({D,cues,fr,fps:60},v,sfxDir);fs.rmSync(page,{force:true});
+})().catch(e=>{console.error(e);process.exit(1)});
+
+// rendu 3D : serveur local + 3 navigateurs en parallèle (WebGL logiciel), 30 i/s
+async function render3d(duration){
+  const {spawn}=require('child_process');const port=8130+Math.floor(Math.random()*50);
+  const srv=spawn('node',[path.join(ROOT,'3d','serve.js'),String(port)],{env:{...process.env,WORK:path.resolve(work)},stdio:'ignore'});
+  await new Promise(r=>setTimeout(r,600));
+  const fps=30,N=Math.round(duration*fps),fr=path.join(tmp,'fr');fs.mkdirSync(fr,{recursive:true});
+  const SPEC=JSON.stringify({...spec,duration});let D,cues;
+  const worker=async(a,z)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+    const p=await b.newPage({viewport:{width:1920,height:1080}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+    await p.addInitScript(`window.SPEC=${SPEC}`);await p.goto(`http://localhost:${port}/scene.html?s=${process.env.S3D||1}`);
+    await p.waitForFunction('window.ready',null,{timeout:300000});if(errs.length)throw new Error('Erreur page 3D : '+errs.join(' | '));
+    D=await p.evaluate('DURATION');cues=await p.evaluate('cues()');
+    if(process.env.PREVIEW){for(let t=0;t<D;t+=+process.env.PREVIEW){await p.evaluate(`renderAt(${t})`);await p.screenshot({path:path.join(work,`pv_${id}_${t.toFixed(1)}.jpg`),type:'jpeg',quality:60})}}
+    else for(let i=a;i<z;i++){const f=path.join(fr,String(i).padStart(4,'0')+'.jpg');if(fs.existsSync(f))continue;await p.evaluate(`renderAt(${i/fps})`);await p.screenshot({path:f,type:'jpeg',quality:92})}
+    await b.close()};
+  try{if(process.env.PREVIEW)await worker(0,0);else{const K=3,step=Math.ceil(N/K);await Promise.all(Array.from({length:K},(_,k)=>worker(k*step,Math.min(N,(k+1)*step))))}}
+  finally{srv.kill()}
+  if(process.env.PREVIEW){console.log('preview',D);process.exit(0)}
+  return {D,cues,fr,fps};
+}
+
+async function finish({D,cues,fr,fps},v,sfxDir){
   // audio : voix + bruitages → loudnorm -14 LUFS
   const inputs=[],filters=[];let n=0;
   if(v){inputs.push('-i',v.file);filters.push(`[${n}:a]aresample=44100,aformat=channel_layouts=stereo,adelay=${Math.round(VOICE_DELAY*1000)}:all=1,volume=1.0[a${n}]`);n++}
@@ -59,10 +85,10 @@ function sfx(){const d=path.join(work,'sfx');fs.mkdirSync(d,{recursive:true});
   const wav=path.join(tmp,'mix.wav');
   sh('ffmpeg',['-y',...inputs,'-filter_complex',mix,'-map','[aout]','-ar','44100','-ac','2',wav]);
   fs.mkdirSync(path.dirname(outMp4),{recursive:true});
-  sh('ffmpeg',['-y','-framerate','60','-i',path.join(fr,'%04d.jpg'),'-i',wav,'-vf','tmix=frames=2,fps=30,format=yuv420p',
+  sh('ffmpeg',['-y','-framerate',String(fps),'-i',path.join(fr,'%04d.jpg'),'-i',wav,'-vf',fps===60?'tmix=frames=2,fps=30,format=yuv420p':'format=yuv420p',
     '-c:v','libx264','-preset','slow','-crf','19','-profile:v','high','-movflags','+faststart','-c:a','aac','-b:a','192k','-shortest',outMp4]);
-  // couverture JPG (début du 2e plan pleinement visible)
-  sh('ffmpeg',['-y','-ss',String(Math.min(D-3,2.4)),'-i',outMp4,'-frames:v','1','-q:v','3',outMp4.replace(/\.mp4$/,'.jpg')]);
-  fs.rmSync(tmp,{recursive:true,force:true});fs.rmSync(page,{force:true});
+  // couverture JPG
+  sh('ffmpeg',['-y','-ss',String(IS3D?0.9:Math.min(D-3,2.4)),'-i',outMp4,'-frames:v','1','-q:v','3',outMp4.replace(/\.mp4$/,'.jpg')]);
+  fs.rmSync(tmp,{recursive:true,force:true});
   console.log(JSON.stringify({out:outMp4,duration:D,voice:!!v,chars:spec.voice?.length||0}));
-})().catch(e=>{console.error(e);process.exit(1)});
+}
