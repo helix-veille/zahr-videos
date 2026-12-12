@@ -5,7 +5,7 @@ Rappel des règles du kit (validé par Redha le 12/12/2026) : 16:9 1920×1080, 1
 présentés comme réels. Ne jamais écrire de clé dans un fichier, une vidéo ou une légende (les clés sont fournies par
 l'environnement).
 
-## Étapes (jour J = la date du lendemain de la nuit, heure de Paris)
+## Étapes (jour J = la date du jour à Paris au moment du lancement, 2 h 47 : les vidéos sortent le jour même)
 
 1. `git pull`. Si `videos/J/` contient déjà 4 `.mp4` **et** que Metricool a déjà 4 posts TikTok ce jour-là, ne rien refaire.
 2. Lire `videos/*/` des 6 derniers jours pour ne pas répéter un sujet, une accroche ou un site trop tôt.
