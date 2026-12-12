@@ -1,0 +1,72 @@
+{
+ "id": "2026-12-12-3-veille",
+ "subject": "veille",
+ "slot": "16:30",
+ "voice": "Chaque matin, la veille ZAHR repère de nouveaux prospects. Toute seule.",
+ "beats": [
+  {
+   "type": "title",
+   "text": "Pendant que vous *dormez…"
+  },
+  {
+   "type": "list",
+   "small": "Veille automatique · chaque matin",
+   "title": "Nouveaux prospects",
+   "rows": [
+    [
+     "Restaurant",
+     "Toulon",
+     "sans site web"
+    ],
+    [
+     "Institut de beauté",
+     "Hyères",
+     "site non mobile"
+    ],
+    [
+     "Garage",
+     "La Seyne",
+     "sans réservation"
+    ],
+    [
+     "Boutique de mode",
+     "Toulon",
+     "nouveau commerce"
+    ]
+   ]
+  },
+  {
+   "type": "notif",
+   "items": [
+    {
+     "title": "Veille du matin prête",
+     "sub": "Nouveaux prospects à consulter",
+     "time": "7 h 00"
+    }
+   ]
+  },
+  {
+   "type": "ring",
+   "small": "Veille ZAHR",
+   "title": "Recherche automatique",
+   "value": "7 h",
+   "pct": 1,
+   "side": [
+    "● Automatique",
+    "Chaque matin",
+    "Triée par priorité",
+    "Prête à appeler"
+   ]
+  }
+ ],
+ "caption": "La veille ZAHR travaille pendant la nuit : chaque matin, une liste de commerces à contacter, triée et prête. Moins de recherche, plus de rendez-vous.",
+ "hashtags": [
+  "#prospection",
+  "#automatisation",
+  "#entrepreneur",
+  "#freelance",
+  "#zahr",
+  "#productivite",
+  "#business"
+ ]
+}
