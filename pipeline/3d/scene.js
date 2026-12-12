@@ -289,6 +289,64 @@ function animFlow(k) {
   FLOW.tr.set(Math.max(0, ss(.3, .95, k) - .35), ss(.3, .95, k));
 }
 
+// ---------- hotel tower: white architect model -> real building (neon scan)
+renderer.localClippingEnabled = true;
+const tower = new THREE.Group(); tower.position.set(.62, 0, -.3); scene.add(tower);
+const HTX = {}; const texLoader = new THREE.TextureLoader();
+let TOWER = null;
+function windowsTex() {
+  const [c, g] = mkCanvas(512, 1536); g.fillStyle = '#05070d'; g.fillRect(0, 0, 512, 1536); seed = 31;
+  for (let y = 0; y < 20; y++) for (let x = 0; x < 8; x++) { const on = rnd() < .62, warm = rnd() < .7;
+    g.fillStyle = on ? (warm ? `rgba(255,${190 + rnd() * 40 | 0},${120 + rnd() * 50 | 0},${.55 + rnd() * .45})` : `rgba(${120 + rnd() * 60 | 0},200,255,${.5 + rnd() * .4})`) : 'rgba(30,40,60,.6)';
+    g.fillRect(14 + x * 62, 20 + y * 75, 48, 52); }
+  for (let y = 0; y < 20; y++) { g.fillStyle = '#0d1018'; g.fillRect(0, y * 75 + 4, 512, 10); }
+  return tex(c);
+}
+function buildTower() {
+  tower.clear(); const W0 = .085, H0 = .25, NF = 18, white = new THREE.MeshStandardMaterial({ color: '#f2f0ea', roughness: .75 });
+  const scanW = new THREE.Plane(V(0, 1, 0), 0), scanR = new THREE.Plane(V(0, -1, 0), 0);
+  const wmat = white.clone(); wmat.clippingPlanes = [scanW];
+  const win = windowsTex(); win.wrapS = THREE.RepeatWrapping;
+  const rmat = new THREE.MeshPhysicalMaterial({ color: '#0a0e18', metalness: .3, roughness: .12, clearcoat: 1, emissive: '#ffffff', emissiveMap: win, emissiveIntensity: .9, envMapIntensity: 1.4, clippingPlanes: [scanR] });
+  const slabW = wmat, slabR = new THREE.MeshStandardMaterial({ color: '#1a1c22', metalness: .8, roughness: .35, clippingPlanes: [scanR] });
+  const base = new THREE.Mesh(new THREE.BoxGeometry(.2, .006, .2), white); base.position.y = .003; base.receiveShadow = true; tower.add(base);
+  const coreW = new THREE.Mesh(new THREE.BoxGeometry(W0, H0, W0), wmat), coreR = new THREE.Mesh(new THREE.BoxGeometry(W0, H0, W0), rmat);
+  for (const m of [coreW, coreR]) { m.geometry.translate(0, H0 / 2, 0); m.position.y = .006; m.castShadow = true; tower.add(m); }
+  const slabs = [];
+  for (let i = 1; i <= NF; i++) { const y = .006 + i * H0 / NF; for (const mt of [slabW, slabR]) { const sl = new THREE.Mesh(new THREE.BoxGeometry(W0 + .008, .0022, W0 + .008), mt); sl.position.y = y; sl.castShadow = true; tower.add(sl); slabs.push({ m: sl, i }); } }
+  // roof: the real rooftop pool (top view from the hotel site)
+  const roofR = new THREE.Mesh(new THREE.PlaneGeometry(W0 + .008, W0 + .008), new THREE.MeshStandardMaterial({ map: HTX.hotel_4 || null, emissive: '#fff', emissiveMap: HTX.hotel_4 || null, emissiveIntensity: .6, roughness: .3, clippingPlanes: [scanR] }));
+  roofR.rotation.x = -Math.PI / 2; roofR.position.y = .006 + H0 + .0013; tower.add(roofR);
+  if (HTX.hotel_4) { for (const t of [roofR.material.map]) { t.repeat.set(.42, .74); t.offset.set(.29, .13); } }
+  const ring = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W0 + .02, .0001, W0 + .02)), new THREE.LineBasicMaterial({ color: new THREE.Color(NEON).multiplyScalar(6), toneMapped: false }));
+  tower.add(ring);
+  const glow = new THREE.Mesh(new THREE.PlaneGeometry(W0 + .03, W0 + .03), new THREE.MeshBasicMaterial({ map: GLOW, color: new THREE.Color(NEON).multiplyScalar(1.2), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+  glow.rotation.x = -Math.PI / 2; tower.add(glow);
+  const trace = makeTrail(tower, [V(-.1, .007, -.1), V(.1, .007, -.1), V(.1, .007, .1), V(-.1, .007, .1), V(-.1, .007, -.1)], .0009, NEON, false, true);
+  const lamp = new THREE.PointLight('#9fd8ff', 0, .6, 2); tower.add(lamp);
+  TOWER = { coreW, coreR, slabs, roofR, ring, glow, scanW, scanR, H0, trace, lamp, NF };
+}
+function animTower(k) {
+  if (!TOWER) return; const T = TOWER;
+  T.trace.set(0, ss(0, .12, k));
+  const grow = ss(.06, .42, k); T.coreW.scale.y = T.coreR.scale.y = Math.max(.001, grow);
+  T.slabs.forEach(s => s.m.visible = s.i / T.NF <= grow + .001);
+  T.roofR.visible = grow > .99;
+  const scan = lerp(-.01, T.H0 + .02, ss(.5, .86, k)), wy = tower.position.y + scan;
+  T.scanW.constant = -wy; T.scanR.constant = wy;
+  T.ring.position.y = T.glow.position.y = scan; const on = ss(.48, .52, k) * (1 - ss(.86, .9, k)); T.ring.visible = T.glow.visible = on > .01;
+  T.ring.material.color.set(NEON).multiplyScalar(6 * on); T.glow.material.opacity = on;
+  T.lamp.position.set(0, scan, 0); T.lamp.intensity = .15 * on;
+  key.intensity = 16 * (1 - .55 * ss(.55, .9, k));
+}
+// ---------- hotel hero in depth (sky / city / balcony layers from the site)
+const layers = new THREE.Group(); layers.position.set(6, .4, 0); scene.add(layers);
+let LAYERS = null;
+function buildLayers() {
+  layers.clear(); const mk = (t, w, z, y = 0) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 1520 / 2688), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: z > -1 ? true : false })); m.position.set(0, y, z); layers.add(m); return m; };
+  LAYERS = { sky: mk(HTX.hotel_1, 9, -3.2, .3), city: mk(HTX.hotel_2, 4.6, -1.7, .05), man: mk(HTX.hotel_3, 2.2, -.55, -.05) };
+}
+
 // ---------- neon ZAHR sign (logo drawn by light)
 const [sgC, sgG] = mkCanvas(1600, 720); const sgT = tex(sgC);
 const signMat = new THREE.MeshBasicMaterial({ map: sgT, transparent: true, depthWrite: false, toneMapped: false, color: new THREE.Color(1.08, 1.08, 1.08) });
@@ -332,11 +390,12 @@ composer.addPass(new OutputPass());
 
 // ---------- shots
 const SPEC = window.SPEC || {};
-const END_LEN = 3.0, WEIGHT = { intro: 1, skim: 1.15, cards: 1.25, plan: 1.7, flow: 1.5, screen: 1 };
+const END_LEN = 3.0, WEIGHT = { intro: 1, skim: 1.15, cards: 1.25, plan: 1.7, flow: 1.5, screen: 1, maquette: 2, layers: 1.5 };
 window.DURATION = clamp(SPEC.duration || 12.5, 10.4, 15);
-const T1 = window.DURATION - END_LEN;
+const T1 = SPEC.endAt || window.DURATION - END_LEN;
 const BEATS = (SPEC.beats || [{ shot: 'intro' }]).map(b => ({ ...b }));
-{ const tot = BEATS.reduce((a, b) => a + (b.weight || WEIGHT[b.shot] || 1), 0); let t = 0; BEATS.forEach(b => { const d = T1 * (b.weight || WEIGHT[b.shot] || 1) / tot; b.t0 = t; b.t1 = t + d; t += d; }); }
+if (SPEC.timing && SPEC.timing.length === BEATS.length) { BEATS.forEach((b, i) => { b.t0 = i ? SPEC.timing[i] : 0; b.t1 = i < BEATS.length - 1 ? SPEC.timing[i + 1] : T1; }); }
+else { const tot = BEATS.reduce((a, b) => a + (b.weight || WEIGHT[b.shot] || 1), 0); let t = 0; BEATS.forEach(b => { const d = T1 * (b.weight || WEIGHT[b.shot] || 1) / tot; b.t0 = t; b.t1 = t + d; t += d; }); }
 BEATS.push({ shot: 'end', t0: T1, t1: window.DURATION + .01, cta: SPEC.cta });
 const CUTS = BEATS.slice(1).map(b => b.t0);
 const P = (o, v) => v.clone().applyMatrix4(o.matrixWorld);
@@ -350,6 +409,8 @@ function camFor(b, u) {
     case 'screen': return { p: P(phone, L(V(.0, .2, .02), V(.0, .165, .0))), a: P(phone, V(0, 0, 0)), f: 34, ap: .04, up: true };
     case 'plan': { const ang = lerp(.55, 1.25, u), r = lerp(.5, .38, u); return { p: P(plan, V(Math.sin(ang) * r, lerp(.33, .2, u), Math.cos(ang) * r)), a: P(plan, V(0, .02, 0)), f: 32, ap: .035 }; }
     case 'flow': return { p: P(flow, L(V(-.2, .11, .32), V(.09, .085, .25))), a: P(flow, L(V(-.06, .045, 0), V(.06, .045, 0))), f: 30, ap: .05 };
+    case 'maquette': { tower.updateMatrixWorld(true); const ang = lerp(-.5, .35, u), r = lerp(.5, .42, u); return { p: P(tower, V(Math.sin(ang) * r, lerp(.1, .2, u), Math.cos(ang) * r)), a: P(tower, V(0, lerp(.1, .14, u), 0)), f: 32, ap: .035 }; }
+    case 'layers': { layers.updateMatrixWorld(true); return { p: P(layers, L(V(-.12, .02, 1.1), V(.06, .1, .25))), a: P(layers, L(V(0, 0, -1), V(0, .05, -1.2))), f: 34, ap: .012, focusObj: LAYERS ? LAYERS.man : null }; }
     case 'end': return { p: P(phone, L(V(.0, .12, .36), V(.0, .095, .3))), a: P(phone, V(0, .055, -.09)), f: 30, ap: .04, focusObj: sign };
   }
 }
@@ -358,7 +419,7 @@ phone.updateMatrixWorld(true); sign.position.copy(P(phone, V(0, .085, -.2))); si
 
 let curBeat = null, hi = -1;
 function setupBeat(b) {
-  curBeat = b; buildCards(b.cards); if (b.shot === 'plan' && !PLAN) buildPlan(b.rooms); if (b.shot === 'flow') buildFlow(b.steps || ['Rendez-vous pris', 'Rappel la veille', 'Client présent', 'Avis demandé']);
+  curBeat = b; buildCards(b.cards); if (b.shot === 'plan' && !PLAN) buildPlan(b.rooms); if (b.shot === 'maquette' && !TOWER) buildTower(); if (b.shot === 'layers' && !LAYERS) buildLayers(); if (b.shot === 'flow') buildFlow(b.steps || ['Rendez-vous pris', 'Rappel la veille', 'Client présent', 'Avis demandé']);
   if (TRAILS.edge) TRAILS.edge.set(0, 0); if (TRAILS.up) TRAILS.up.set(0, 0);
 }
 const TRAILS = {};
@@ -366,7 +427,7 @@ TRAILS.edge = makeTrail(phone, rrPath(430, 915, 820, 1790, 92).map(([x, y]) => s
 TRAILS.up = makeTrail(scene, [P(phone, V(0, .009, .02)), P(phone, V(.02, .05, -.03)), P(phone, V(-.03, .09, -.12)), sign.position.clone().add(V(-.11, .0, 0))], .0007);
 
 const capEl = document.getElementById('cap'), flashEl = document.getElementById('flash'), hookEl = document.getElementById('hook');
-const HOOK = SPEC.hook || '', HOOK_END = HOOK ? 2.0 : 0;
+const HOOK = SPEC.hook || '', HOOK_END = HOOK ? Math.min(2.2, BEATS[0].t1 - .05) : 0;
 if (HOOK) hookEl.innerHTML = HOOK.split('|').map(l => '<div>' + l.split(' ').map(w => w.startsWith('*') ? `<span class="w hl">${w.slice(1)}</span>` : `<span class="w">${w}</span>`).join(' ') + '</div>').join('') + '<i></i>';
 const hookWords = [...hookEl.querySelectorAll('.w')];
 let capIdx = -1;
@@ -377,7 +438,8 @@ function renderAt(t) {
   const k = clamp((t - b.t0) / (b.t1 - b.t0)), u = eio(.05 + .9 * k), tt = t - b.t0;
   // visibility
   plan.visible = b.shot === 'plan';
-  flow.visible = b.shot === 'flow'; sign.visible = b.shot === 'end';
+  flow.visible = b.shot === 'flow'; sign.visible = b.shot === 'end'; tower.visible = b.shot === 'maquette'; layers.visible = b.shot === 'layers';
+  if (b.shot !== 'maquette') key.intensity = 16;
   // screen
   const scSpec = b.screen || (b.shot === 'end' ? null : BEATS.find(x => x.screen)?.screen);
   const rows = scSpec?.rows?.length || 0; hi = rows ? Math.min(rows - 1, Math.floor(ss(.25, .95, k) * rows)) : -1;
@@ -393,11 +455,12 @@ function renderAt(t) {
     m.visible = a > .02; m.material.opacity = clamp(a * 1.4); });
   if (b.shot === 'plan') animPlan(k, t);
   if (b.shot === 'flow') animFlow(k);
+  if (b.shot === 'maquette') animTower(k);
   if (b.shot === 'end') drawSign(ss(.12, .82, k), b.cta);
   rim.intensity = b.shot === 'end' ? .06 * ss(.2, .8, k) : 0; rim.position.copy(b.shot === 'end' ? sign.position : P(phone, V(0, .03, -.08)));
   // camera
   const c = camFor(b, u); camera.position.copy(c.p); camera.fov = c.f; camera.up.set(0, 1, 0); camera.lookAt(c.a); camera.updateProjectionMatrix();
-  const fd = c.focusD || camera.position.distanceTo(c.focusObj ? c.focusObj.position : c.a);
+  const fd = c.focusD || camera.position.distanceTo(c.focusObj ? c.focusObj.getWorldPosition(new THREE.Vector3()) : c.a);
   bokeh.uniforms.focus.value = fd; bokeh.uniforms.aperture.value = c.ap; bokeh.uniforms.maxblur.value = .011;
   key.target.position.copy(b.shot === 'plan' ? plan.position : b.shot === 'flow' ? flow.position : phone.position);
   scene.environmentRotation.y = t * .08;
@@ -431,5 +494,7 @@ window.cues = () => { const c = [{ t: 0, s: 'braam', g: .22 }, { t: T1 - 1.4, s:
   return c; };
 (async () => {
   const imgs = new Set(BEATS.map(b => b.screen?.img).filter(Boolean)); for (const s of imgs) IMG[s] = await loadImg('/work/' + s);
+  if (BEATS.some(b => b.shot === 'maquette' || b.shot === 'layers')) for (const n of ['hotel_1', 'hotel_2', 'hotel_3', 'hotel_4']) {
+    try { const t = await texLoader.loadAsync('/work/hotel/' + n + '.png'); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; HTX[n] = t; } catch (e) { } }
   await document.fonts.ready; renderAt(0); window.ready = true;
 })();

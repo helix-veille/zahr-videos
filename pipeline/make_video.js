@@ -6,7 +6,9 @@ const fs=require('fs'),path=require('path'),{execFileSync}=require('child_proces
 const {chromium}=require('playwright');
 const [specPath,work,outMp4]=process.argv.slice(2);
 const spec=JSON.parse(fs.readFileSync(specPath,'utf8'));
-const ROOT=__dirname;const VOICE_ID='IKne3meq5aSn9XLyUdCD';const IS3D=spec.engine==='3d';const VOICE_DELAY=IS3D?.15:.35;
+const ROOT=__dirname;const VOICE_ID='IKne3meq5aSn9XLyUdCD';const IS3D=spec.engine==='3d'||spec.engine==='immo';const PAGE3D=spec.engine==='immo'?'immo.html':'scene.html';
+// voix découpée par plan : chaque plan porte sa phrase (« say ») ; le texte complet est leur suite
+if(!spec.voice&&spec.beats&&spec.beats.some(b=>b.say))spec.voice=spec.beats.map(b=>b.say||'').filter(Boolean).join(' ');const VOICE_DELAY=IS3D?.15:.35;
 const SFX={whoosh:'whoosh/fast',pop:'pop/soft',click:'click/mouse',success:'success/rise',impact:'boom/deep',braam:'braam/swell',riser:'rise/air'};
 const sh=(cmd,args)=>{try{return execFileSync(cmd,args,{stdio:['ignore','pipe','pipe'],maxBuffer:1<<26}).toString()}catch(e){throw new Error(cmd+' a échoué :\n'+String(e.stderr||'').slice(-1500))}};
 const id=path.basename(outMp4,'.mp4');const tmp=path.join(work,'tmp_'+id);fs.mkdirSync(tmp,{recursive:true});
@@ -15,7 +17,7 @@ async function voice(){
   const text=spec.voice;if(!text)return null;
   // voix déjà générée lors d'un essai précédent : on la réutilise (économise le quota)
   const vdir=path.join(work,'voices');fs.mkdirSync(vdir,{recursive:true});const vf=path.join(vdir,id+'.mp3'),af=path.join(vdir,id+'.json');
-  if(fs.existsSync(vf)&&fs.existsSync(af)){const e=JSON.parse(fs.readFileSync(af)).character_end_times_seconds;return {file:vf,dur:e[e.length-1]}}
+  if(fs.existsSync(vf)&&fs.existsSync(af)){const al=JSON.parse(fs.readFileSync(af));const e=al.character_end_times_seconds;return {file:vf,dur:e[e.length-1],al}}
   const body=path.join(tmp,'tts.json'),resp=path.join(tmp,'tts_resp.json');
   fs.writeFileSync(body,JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8,style:.25,use_speaker_boost:true}}));
   // curl passe par le proxy de l'environnement, qui ajoute la clé ElevenLabs
@@ -29,7 +31,7 @@ async function voice(){
   // compteur de caractères du mois (offre gratuite : 10 000 / mois)
   const uf=path.join(ROOT,'usage.json');const u=fs.existsSync(uf)?JSON.parse(fs.readFileSync(uf)):{};const m=new Date().toISOString().slice(0,7);
   u[m]=(u[m]||0)+text.length;fs.writeFileSync(uf,JSON.stringify(u,null,1)+'\n');
-  return {file:f,dur:ends[ends.length-1]};
+  return {file:f,dur:ends[ends.length-1],al:d.alignment};
 }
 function sfx(){const d=path.join(work,'sfx');fs.mkdirSync(d,{recursive:true});
   for(const [k,v] of Object.entries(SFX)){const f=path.join(d,k+'.wav');if(!fs.existsSync(f))sh('earshot',['make','--sound',v,'-o',f])}return d}
@@ -37,7 +39,12 @@ function sfx(){const d=path.join(work,'sfx');fs.mkdirSync(d,{recursive:true});
 (async()=>{
   const v=process.env.PREVIEW?null:await voice();
   if(!v)console.error('⚠ pas de voix : vidéo produite avec bruitages seuls');
-  const duration=Math.max(10.4,Math.min(15,v?v.dur+VOICE_DELAY+(IS3D?2.6:2.2):12.5));
+  let duration=Math.max(10.4,Math.min(15,v?v.dur+VOICE_DELAY+(IS3D?2.6:2.2):12.5));
+  // synchro image/voix : chaque plan commence quand sa phrase commence
+  if(v&&v.al&&spec.beats&&spec.beats.every(b=>b.say)){const st=v.al.character_start_times_seconds;let off=0;
+    spec.timing=spec.beats.map((b,i)=>{const t=i?Math.max(0,st[Math.min(off,st.length-1)]+VOICE_DELAY-.12):0;off+=b.say.length+1;return +t.toFixed(3)});
+    if(spec.engine==='immo')duration=Math.max(10.4,Math.min(15,v.dur+VOICE_DELAY+1.6));}
+  else if(spec.beats&&spec.beats.every(b=>b.say)&&process.env.PREVIEW){let t=0;spec.timing=spec.beats.map(b=>{const r=t;t+=b.say.length/14;return +r.toFixed(2)});duration=Math.max(10.4,t+1.6)}
   const sfxDir=sfx();
   if(IS3D)return finish(await render3d(duration),v,sfxDir);
   // page : moteur + script injecté, dans le dossier des captures
@@ -64,7 +71,7 @@ async function render3d(duration){
   const SPEC=JSON.stringify({...spec,duration});let D,cues;
   const worker=async(a,z)=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
     const p=await b.newPage({viewport:{width:1920,height:1080}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
-    await p.addInitScript(`window.SPEC=${SPEC}`);await p.goto(`http://localhost:${port}/scene.html?s=${process.env.S3D||1}`);
+    await p.addInitScript(`window.SPEC=${SPEC}`);await p.goto(`http://localhost:${port}/${PAGE3D}?s=${process.env.S3D||1}`);
     await p.waitForFunction('window.ready',null,{timeout:300000});if(errs.length)throw new Error('Erreur page 3D : '+errs.join(' | '));
     D=await p.evaluate('DURATION');cues=await p.evaluate('cues()');
     if(process.env.PREVIEW){for(let t=0;t<D;t+=+process.env.PREVIEW){await p.evaluate(`renderAt(${t})`);await p.screenshot({path:path.join(work,`pv_${id}_${t.toFixed(1)}.jpg`),type:'jpeg',quality:60})}}

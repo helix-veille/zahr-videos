@@ -1,0 +1,17 @@
+{
+ "engine": "immo",
+ "id": "2-immo",
+ "hookKicker": "Plan · éch. 1:100",
+ "hook": "Ce projet|n'existe *pas *encore.",
+ "beats": [
+  {"shot": "top", "say": "Ce projet n'existe pas encore."},
+  {"shot": "reveal", "say": "Et pourtant, vous y êtes déjà.", "kicker": "Et pourtant", "title": "vous y êtes|déjà.", "sub": "Éch. 1:1"},
+  {"shot": "lobby", "say": "La matière, la lumière,", "kicker": "01 · Le lobby", "title": "la matière", "sub": "Noyer · Pierre"},
+  {"shot": "suite", "say": "la vue… avant même les travaux.", "kicker": "02 · La suite", "title": "la vue", "sub": "42e étage"},
+  {"shot": "end", "say": "ZAHR donne vie à vos projets immobiliers.", "title": "On donne vie|à vos *projets *immobiliers."}
+ ],
+ "cta": "zahr.fr",
+ "caption": "Ce projet n'existe pas encore… et pourtant vous y êtes déjà. Plans d'architecte transformés en visite 3D réaliste : promoteurs, architectes, hôtels, agences. On donne vie à vos projets immobiliers avant le premier coup de pelle. 👉 zahr.fr",
+ "title": "Ce projet n'existe pas encore",
+ "hashtags": ["#immobilier", "#3d", "#architecture", "#promoteurimmobilier", "#visitevirtuelle", "#zahr", "#var", "#toulon"]
+}

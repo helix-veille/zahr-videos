@@ -71,6 +71,28 @@ Plans (`shot`) — chaque plan peut avoir `cap` (sous-titre motion design, `|` =
 Écran (`screen`) : soit `{"img":"m_zahr.png","scroll":0.3}` (capture mobile : m_zahr, m_restaurant, m_mode, m_shining),
 soit une interface `{"app":"ZAHR Pilote","title":"…","sub":"…","kpis":[[l,v]…],"rows":[[titre, détail, valeur?]…],"example":true}`.
 
+## Synchro voix / image (obligatoire)
+Ne plus écrire `voice` d'un bloc : chaque plan porte sa phrase dans `say`. `make_video.js` assemble la voix et fait
+commencer chaque plan quand sa phrase commence (horodatage ElevenLabs). L'accroche reste à l'écran exactement le temps
+de la première phrase. Une phrase = ce qu'on voit à l'image à ce moment-là.
+
+## Format « projet immobilier » (`"engine":"immo"`, scène `3d/immo.html`)
+Plan vu d'en haut en maquette blanche (style SketchUp, étiquettes et cotes) → la caméra plonge dans la galerie d'arches
+→ un rideau de lumière traverse le bâtiment et le rend réel (noyer, pierre, LED 2 700 K, ville de nuit) → lobby → suite
+→ fin « On donne vie à vos projets ». Cible : promoteurs, architectes, agences, hôtels. Une vidéo de ce type par nuit
+au plus, avec une accroche et des textes différents à chaque fois.
+```json
+{"engine":"immo","id":"J-2-immo","hookKicker":"Plan · éch. 1:100","hook":"Ce projet|n'existe *pas *encore.",
+ "beats":[{"shot":"top","say":"Ce projet n'existe pas encore."},
+  {"shot":"reveal","say":"Et pourtant, vous y êtes déjà.","kicker":"Et pourtant","title":"vous y êtes|déjà.","sub":"Éch. 1:1"},
+  {"shot":"lobby","say":"La matière, la lumière,","kicker":"01 · Le lobby","title":"la matière","sub":"Noyer · Pierre"},
+  {"shot":"suite","say":"la vue… avant même les travaux.","kicker":"02 · La suite","title":"la vue","sub":"42e étage"},
+  {"shot":"end","say":"ZAHR donne vie à vos projets immobiliers.","title":"On donne vie|à vos *projets *immobiliers."}],
+ "cta":"zahr.fr","title":"…","caption":"…","hashtags":["#immobilier","#3d","#architecture","…"]}
+```
+Plans possibles : `top` (toujours en premier), `reveal` (toujours en deuxième : c'est la transition), `lobby`, `suite`,
+`pool` (spa), `end` (toujours en dernier). Voix totale : 100 caractères au plus pour tenir le quota.
+
 ## Quota voix
 Offre gratuite ElevenLabs : 10 000 caractères / mois ≈ 80 caractères par vidéo. `pipeline/usage.json` compte le mois.
 Les voix sont gardées en cache (`<travail>/voices/`) : un nouveau rendu ne reconsomme rien. Si ElevenLabs refuse
