@@ -5,12 +5,14 @@ Tourne tel quel sur un CPU (images tests) ou sur une carte NVIDIA (OptiX) pour l
 import bpy, math, os, random, sys, time
 from mathutils import Vector, Euler
 
-ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
-OUT = ARGS[0] if ARGS else '/tmp/villa.png'
+ARGS = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else sys.argv[1:]
+OUT = os.path.abspath(ARGS[0] if ARGS else 'villa.png')
 PCT = int(ARGS[1]) if len(ARGS) > 1 else 50
 SPP = int(ARGS[2]) if len(ARGS) > 2 else 32
 SHOT = ARGS[3] if len(ARGS) > 3 else 'hero'
-PH = os.environ.get('PH', '/tmp/zahr-work/ph')
+PH = os.environ.get('PH') or (r'C:\ZAHR-rendu\ph' if os.name == 'nt' else '/tmp/zahr-work/ph')
+PH = PH.replace('\\', '/').rstrip('/')
+if not os.path.isdir(f'{PH}/tex'): sys.exit(f'Ressources introuvables dans {PH} : lancer assets.py puis définir PH')
 SEED = int(os.environ.get('SEED', '7')); random.seed(SEED)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -24,8 +26,13 @@ def tex_node(nt, path, color=True):
     if not color: n.image.colorspace_settings.name = 'Non-Color'
     n.projection = 'BOX'; n.projection_blend = .25; return n
 
+def sock(n, name, typ, out=False):  # le nœud Mix a plusieurs entrées « A » (nombre, vecteur, couleur)
+    return next(s for s in (n.outputs if out else n.inputs) if s.name == name and s.type == typ)
+
 def pbr(name, tex, tile=2.0, tint=None, rough_mul=1.0, rough_add=0.0, bump=.4, invert=False, metal=0.0):
     """Matière PBR à projection triplanaire en mètres (tile = taille d'un motif en m)."""
+    if not os.path.exists(f'{PH}/tex/{tex}/diff.jpg'):
+        print('⚠ texture manquante', tex); return plain(name, tint or (.5, .5, .5), .6)
     m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
     tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (1 / tile,) * 3
     nt.links.new(tc.outputs['Object'], mp.inputs['Vector'])
@@ -35,7 +42,7 @@ def pbr(name, tex, tile=2.0, tint=None, rough_mul=1.0, rough_add=0.0, bump=.4, i
         inv = nt.nodes.new('ShaderNodeInvert'); nt.links.new(out, inv.inputs[1]); out = inv.outputs[0]
     if tint:
         mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1
-        nt.links.new(out, mx.inputs['A']); mx.inputs['B'].default_value = (*tint, 1); out = mx.outputs['Result']
+        nt.links.new(out, sock(mx, 'A', 'RGBA')); sock(mx, 'B', 'RGBA').default_value = (*tint, 1); out = sock(mx, 'Result', 'RGBA', True)
     nt.links.new(out, b.inputs['Base Color'])
     if os.path.exists(d + 'rough.jpg'):
         r = tex_node(nt, d + 'rough.jpg', False); nt.links.new(mp.outputs[0], r.inputs[0])
@@ -84,7 +91,6 @@ def box(x0, y0, z0, x1, y1, z1, mat, name='bloc'):
     bpy.ops.mesh.primitive_cube_add(location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
     o = bpy.context.object; o.name = name; o.scale = ((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2)
     bpy.ops.object.transform_apply(scale=True); o.data.materials.append(mat)
-    bpy.ops.object.shade_auto_smooth() if hasattr(bpy.ops.object, 'shade_auto_smooth') else None
     return o
 
 # ---------------------------------------------------------------- modèles Poly Haven (variantes instanciées)
@@ -94,7 +100,7 @@ def load(a):
     p = f'{PH}/mod/{a}/{a}_lite.glb'
     if not os.path.exists(p): p = f'{PH}/mod/{a}/{a}.gltf'
     if not os.path.exists(p): VAR[a] = []; return []
-    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p)
+    before = set(bpy.data.objects); bpy.ops.import_scene.gltf(filepath=p); bpy.context.view_layer.update()
     new = [o for o in bpy.data.objects if o not in before]
     roots = [o for o in new if o.parent is None]
     out = []
@@ -138,13 +144,22 @@ for x0, x1 in [(-13.8, -1.0), (.6, 13.6)]:   # grandes baies
     for i in range(int((x1 - x0) / 2.6) + 1):
         xx = x0 + i * (x1 - x0) / int((x1 - x0) / 2.6); box(xx - .03, -2.0, 0, xx + .03, -1.85, H1, M['frame'], 'montant')
 box(13.6, -2, 0, 14.2, 9, H1, M['plaster'], 'pignon est')
-box(.6, -2.6, H1, 14.6, 9.4, H1 + .3, M['plaster'], 'toit cuisine')
-box(.6, -2.6, H1 - .02, 14.6, 9.4, H1, M['soffit'], 'sous-face cuisine')
+box(6, -2.6, H1, 14.6, 9.4, H1 + .3, M['plaster'], 'toit cuisine')
+box(6, -2.6, H1 - .02, 14.6, 9.4, H1, M['soffit'], 'sous-face cuisine')
 box(1, -2.55, H1 + .02, 14.2, -2.5, H1 + .06, M['warm'], 'ruban lumineux')
 # étage : boîte en porte-à-faux sur la piscine
-box(-6, -6.5, H1 + .45, 6, 6, H1 + .45 + H2, M['plaster'], 'boîte étage')
-box(-5.7, -6.55, H1 + .75, 5.7, -6.2, H1 + .45 + H2 - .3, M['glass'], 'baie étage')
-box(-5.7, -6.2, H1 + .45, 5.7, 6, H1 + .75, M['parquet'], 'sol étage')
+# boîte creuse (murs, plancher, vitrage) pour voir l'intérieur éclairé
+Z2, Z3 = H1 + .45, H1 + .45 + H2
+box(-6, -6.5, H1, 6, -2.6, Z2, M['plaster'], 'porte-à-faux')
+box(-6, -6.5, H1 - .02, 6, -2.6, H1, M['soffit'], 'sous-face porte-à-faux')
+box(-6, 5.7, Z2, 6, 6, Z3, M['plaster'], 'mur arrière étage')
+box(-6, -6.5, Z2, -5.7, 5.7, Z3, M['plaster'], 'mur ouest étage')
+box(5.7, -6.5, Z2, 6, 5.7, Z3, M['plaster'], 'mur est étage')
+box(-5.7, -6.5, Z3 - .3, 5.7, -6.2, Z3, M['plaster'], 'linteau étage')
+box(-5.7, -6.5, Z2, 5.7, -6.2, Z2 + .3, M['plaster'], 'allège étage')
+box(-5.7, -6.4, Z2 + .3, 5.7, -6.36, Z3 - .3, M['glass'], 'baie étage')
+box(-5.7, -6.2, Z2, 5.7, 5.7, Z2 + .3, M['parquet'], 'sol étage')
+box(-5.7, -6.2, Z3 - .32, 5.7, 5.7, Z3 - .3, M['soffit'], 'plafond étage')
 box(-6.05, -6.6, H1 + .45 + H2 - .3, 6.05, -6.5, H1 + .45 + H2 - .25, M['warm'], 'ruban étage')
 box(-6, -6.5, H1 + .45 + H2, 6, 6, H1 + .6 + H2, M['plaster'], 'toit étage')
 box(2, -1, H1 + .6 + H2, 6, 6, H1 + .63 + H2, M['lawn'], 'toit végétal')
@@ -153,16 +168,19 @@ box(-6, -6.5, H1 + .6 + H2, 6, -6.45, H1 + 1.7 + H2, M['glass'], 'garde-corps')
 
 # piscine à débordement devant + îlot braséro
 PX0, PX1, PY0, PY1 = -13, 12, -15, -3
-box(PX0 - .4, PY0 - .4, -.25, PX1 + .4, PY1 + .4, 0, M['marble'], 'margelle')
-box(PX0, PY0, -1.6, PX1, PY1, -.24, M['tiles'], 'cuve')
-box(PX0, PY0, -1.55, PX1, PY1, -.12, M['water'], 'eau')
+for a in [(PX0 - .4, PY0 - .4, PX1 + .4, PY0), (PX0 - .4, PY1, PX1 + .4, PY1 + .4),
+          (PX0 - .4, PY0, PX0, PY1), (PX1, PY0, PX1 + .4, PY1)]:
+    box(a[0], a[1], -.25, a[2], a[3], 0, M['marble'], 'margelle')
+box(PX0, PY0, -1.7, PX1, PY1, -1.6, M['tiles'], 'fond bassin')
+for a in [(PX0, PY0, PX1, PY0 + .1), (PX0, PY1 - .1, PX1, PY1), (PX0, PY0, PX0 + .1, PY1), (PX1 - .1, PY0, PX1, PY1)]:
+    box(a[0], a[1], -1.6, a[2], a[3], -.25, M['tiles'], 'paroi bassin')
+box(PX0 + .1, PY0 + .1, -1.6, PX1 - .1, PY1 - .1, -.06, M['water'], 'eau')
 for i in range(5): box(PX0 + .3, PY1 - .6 - i * .5, -.2 - i * .28, PX0 + 6, PY1 - .58 - i * .5, -.17 - i * .28, M['led'], 'marche led')
 box(PX0 - .45, PY0 - .45, -.02, PX1 + .45, PY0 - .4, 0, M['led'], 'liseré')
 box(-.5, -10.5, -.24, 4.5, -7, .25, M['marble'], 'îlot')
 put('stone_fire_pit', 2.6, -8.7, h=.4)
-for r_ in (.05, .03):
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=.25, location=(2.6, -8.7, .65)); f = bpy.context.object; f.scale = (1, 1, 1.8)
-    f.data.materials.append(plain('flamme', (1, .5, .1), 1, emit=(1, .45, .12), estr=60)); f.visible_shadow = False
+bpy.ops.mesh.primitive_uv_sphere_add(radius=.22, location=(2.6, -8.7, .65)); f = bpy.context.object; f.scale = (1, 1, 1.8)
+f.data.materials.append(plain('flamme', (1, .5, .1), 1, emit=(1, .45, .12), estr=60)); f.visible_shadow = False
 bpy.ops.object.light_add(type='POINT', location=(2.6, -8.7, 1.0)); bpy.context.object.data.energy = 900; bpy.context.object.data.color = (1, .55, .25); bpy.context.object.data.shadow_soft_size = .3
 put('pachira_aquatica_01', .5, -9.6, h=2.6); put('fern_02', 0.4, -7.6, h=1.1); put('fern_02', 4.2, -7.5, h=.9)
 
@@ -205,17 +223,22 @@ if gv:
         for o in c.all_objects:
             if o.parent is None:
                 e = bpy.data.objects.new('touffe', None); e.instance_type = 'COLLECTION'; e.instance_collection = c; gc.objects.link(e)
-    bpy.ops.mesh.primitive_plane_add(size=1, location=(0, -30, 0)); pz = bpy.context.object; pz.scale = (60, 26, 1)
-    bpy.ops.object.transform_apply(scale=True); pz.name = 'zone herbe'
-    ps = pz.modifiers.new('herbe', 'PARTICLE_SYSTEM').particle_system; st = ps.settings
-    st.type = 'HAIR'; st.use_advanced_hair = True; st.count = 14000; st.hair_length = 1; st.render_type = 'COLLECTION'
-    st.instance_collection = gc; st.use_collection_pick_random = True; st.particle_size = .55; st.size_random = .6
-    st.use_rotations = True; st.rotation_mode = 'GLOB_Z'; st.phase_factor_random = 2.0
-    pz.show_instancer_for_render = False
+    # zones de semis hors piscine, maison et terrasses (x0, y0, x1, y1, densité / m²)
+    for x0, y0, x1, y1, dens in [(-70, -70, 70, -19, 3.0), (-70, -19, -16, 14, 2.0), (16, -19, 70, 14, 2.0)]:
+        bpy.ops.mesh.primitive_plane_add(size=1, location=((x0 + x1) / 2, (y0 + y1) / 2, 0)); pz = bpy.context.object
+        pz.scale = (x1 - x0, y1 - y0, 1); bpy.ops.object.transform_apply(scale=True); pz.name = 'zone herbe'
+        ps = pz.modifiers.new('herbe', 'PARTICLE_SYSTEM').particle_system; st = ps.settings; ps.seed = SEED
+        st.type = 'HAIR'; st.use_advanced_hair = True; st.count = int((x1 - x0) * (y1 - y0) * dens * float(os.environ.get('GRASS', '1')))
+        st.hair_length = 1; st.render_type = 'COLLECTION'
+        st.instance_collection = gc; st.use_collection_pick_random = True; st.particle_size = .55; st.size_random = .6
+        st.use_rotations = True; st.rotation_mode = 'GLOB_Z'; st.phase_factor_random = 2.0
+        pz.show_instancer_for_render = False
 
 # ---------------------------------------------------------------- ciel HDRI, caméra, rendu
 wd = bpy.data.worlds.new('ciel'); sc.world = wd; wd.use_nodes = True; nt = wd.node_tree
-env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(f'{PH}/hdri/fouriesburg_mountain_cloudy.hdr')
+HDRI = f"{PH}/hdri/{os.environ.get('HDRI', 'fouriesburg_mountain_cloudy')}.hdr"
+if not os.path.exists(HDRI): sys.exit(f'Ciel HDRI introuvable : {HDRI}')
+env = nt.nodes.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(HDRI)
 mp = nt.nodes.new('ShaderNodeMapping'); tc = nt.nodes.new('ShaderNodeTexCoord'); mp.inputs['Rotation'].default_value[2] = math.radians(float(os.environ.get('SKYROT', '200')))
 nt.links.new(tc.outputs['Generated'], mp.inputs[0]); nt.links.new(mp.outputs[0], env.inputs[0])
 nt.links.new(env.outputs[0], nt.nodes['Background'].inputs[0]); nt.nodes['Background'].inputs[1].default_value = float(os.environ.get('SKY', '.55'))
@@ -234,16 +257,24 @@ cam.data.dof.use_dof = SHOT in ('pool', 'living'); cam.data.dof.focus_distance =
 sc.render.engine = 'CYCLES'; cy = sc.cycles; cy.samples = SPP; cy.use_denoising = True; cy.use_adaptive_sampling = True
 cy.max_bounces = 8; cy.diffuse_bounces = 3; cy.glossy_bounces = 4; cy.transmission_bounces = 8; cy.transparent_max_bounces = 24
 cy.caustics_reflective = False; cy.caustics_refractive = False; cy.blur_glossy = 1.0
-try:  # carte graphique si présente (OptiX > CUDA), sinon CPU
+GPU = None  # carte graphique si présente (OptiX > CUDA), sinon CPU
+try:
     pr = bpy.context.preferences.addons['cycles'].preferences
     for kind in ('OPTIX', 'CUDA'):
         try:
-            pr.compute_device_type = kind; pr.get_devices()
-            if any(d.type == kind for d in pr.devices):
+            pr.compute_device_type = kind
+            (pr.refresh_devices if hasattr(pr, 'refresh_devices') else pr.get_devices)()
+            devs = [d for d in pr.devices if d.type == kind]
+            if devs:
                 for d in pr.devices: d.use = d.type == kind
-                cy.device = 'GPU'; print('GPU', kind); break
-        except Exception: pass
-except Exception: pass
+                cy.device = 'GPU'; GPU = kind; print('CARTE GRAPHIQUE', kind, ':', ', '.join(d.name for d in devs)); break
+        except Exception as e: print('  pas de', kind, e)
+except Exception as e: print('  préférences Cycles indisponibles', e)
+if GPU == 'OPTIX': cy.denoiser = 'OPTIX'
+if not GPU:
+    print('⚠ AUCUNE CARTE NVIDIA DÉTECTÉE : rendu sur processeur (lent). Vérifier le pilote NVIDIA.')
+    if os.environ.get('REQUIRE_GPU'): sys.exit(1)
+sc.render.use_persistent_data = False; cy.texture_limit_render = os.environ.get('TEXLIMIT', '4096')
 sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1920, 1080, PCT
 sc.view_settings.view_transform = 'AgX'
 looks = [i.identifier for i in sc.view_settings.bl_rna.properties['look'].enum_items]
