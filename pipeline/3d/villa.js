@@ -142,8 +142,8 @@ const NE = { edges: false }, LIT = { edges: false, shadow: false };
 // Chaque modèle absent est remplacé par sa version dessinée par code : la vidéo sort toujours.
 const FURN_KEYS = ['sectional', 'sofa', 'lounger_arm', 'coffee', 'dining2', 'bed', 'officechair', 'olive', 'cypress', 'palmpot', 'monstera', 'gardenpot', 'pendant', 'floorlamp', 'bookcase', 'loungeset', 'lounger', 'parasol', 'barstool', 'lavender', 'desk', 'rug', 'bollard', 'vase', 'books', 'fireplace', 'pouf'];
 const FM = {};
-{ const ld = new GLTFLoader(); await Promise.all(FURN_KEYS.map(async k => { try { const g = await ld.loadAsync('/work/furn/' + k + '.glb'); FM[k] = prepModel(g.scene, k); } catch (e) { } })); }
 const TINT = { rug: '#cbbfae' };
+{ const ld = new GLTFLoader(); await Promise.all(FURN_KEYS.map(async k => { try { const g = await ld.loadAsync('/work/furn/' + k + '.glb'); FM[k] = prepModel(g.scene, k); } catch (e) { } })); }
 function prepModel(m, key) { m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); const size = bb.getSize(V(0, 0, 0)), ctr = bb.getCenter(V(0, 0, 0));
   m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material];
     const nm = ms.map(mt => { const mm = (mt.transmission || 0) > 0 ? new THREE.MeshPhysicalMaterial({ color: '#cfd8dc', roughness: .05, transparent: true, opacity: .25, depthWrite: false }) : mt.clone();
@@ -321,7 +321,7 @@ if (FM.lavender) { seed = 31; for (let i = 0; i < 14; i++) { place('lavender', C
 else { const g = new THREE.SphereGeometry(.28, 8, 6); const pts = []; seed = 31;
   for (let i = 0; i < 90; i++) pts.push([CX - 6.4 + rnd() * 2.6, -21 + rnd() * 13]); for (let i = 0; i < 70; i++) pts.push([GX0 - 2.2 + rnd() * 1.6, -21 + rnd() * 13]);
   for (const [mat, real] of [[R.lav, true], [CLAYTREE, false]]) { const im = new THREE.InstancedMesh(g, mat, pts.length); const m4 = new THREE.Matrix4();
-    pts.forEach(([x, z], i) => { m4.makeScale(1, .7, 1).setPosition(x, .05, z); im.setMatrixAt(i, m4); }); im.castShadow = true; SITE.add(im); TW.push({ c: real ? null : im, r: real ? im : null, parent: SITE, z: -14, ext: 9 }); } } }
+    pts.forEach(([x, z], i) => { m4.makeScale(1, .7, 1).setPosition(x, .05, z); im.setMatrixAt(i, m4); }); im.castShadow = true; SITE.add(im); TW.push({ c: real ? null : im, r: real ? im : null, parent: SITE, z: -14, ext: 9 }); } }
 for (const [x, z] of [[L / 2 + 2.2, Z0 + 6], [-L / 2 - CANT - 2.5, Z0 - 1], [CX + 4.2, -23.2], [CX - 4.2, -23.2], [POOL.x1 + 2, POOL.z1 + .8]]) place('bush', x, -.12, z, x, { h: 1.3 }, SITE, CLAYTREE);
 box(-SX + 1, -.15, SZ0 + 1, -SX + 2.2, 1.4, SZ1 - 2, R.hedge, { ...PS, edges: false }); box(SX - 2.2, -.15, SZ0 + 1, SX - 1, 1.4, SZ1 - 2, R.hedge, { ...PS, edges: false });
 
