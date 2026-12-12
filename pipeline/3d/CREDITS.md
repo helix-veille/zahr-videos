@@ -24,5 +24,16 @@ Téléchargés par `cars.sh` et `furn.sh` dans le dossier de travail ; non versi
 | furn/floorlamp | Floor Lamp | bilgehan.korkmaz |
 | furn/bookcase | Open back bookcase | boglarka4 |
 | furn/loungeset | Lounge Set | que_3d |
+| furn/lounger | teak sun lounger | nonsensenblve |
+| furn/parasol | Floating Parasol Sunshade Patio Umbrella | k3v1nc0 |
+| furn/barstool | Pub Bar Rose Gold Metal Stool / Wood Top | artsandmaterials |
+| furn/lavender | Lavender | MoraySmile |
+| furn/desk | Office Desk 140x60 | AleixoAlonso |
+| furn/rug | Kuuma YE rug by Kristiina Lassus (teinte modifiée) | mfb64 |
+| furn/bollard | Modern Outdoor Bollard Light | ptl.king |
+| furn/vase | Twin Concrete Vase | rickmaolly |
+| furn/books | Books and magazines | naira001 |
+| furn/fireplace | Modern Hanging Fireplace - PBR | ava.graphics |
+| furn/pouf | Designer Pouf Ottoman 01 | Raffey |
 
 Les logos des constructeurs automobiles sont masqués dans le rendu.

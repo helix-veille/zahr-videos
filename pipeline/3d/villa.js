@@ -140,13 +140,14 @@ const NE = { edges: false }, LIT = { edges: false, shadow: false };
 
 // ---------- mobilier et végétation réels (modèles Sketchfab CC Attribution, crédits dans 3d/CREDITS.md)
 // Chaque modèle absent est remplacé par sa version dessinée par code : la vidéo sort toujours.
-const FURN_KEYS = ['sectional', 'sofa', 'lounger_arm', 'coffee', 'dining2', 'bed', 'officechair', 'olive', 'cypress', 'palmpot', 'monstera', 'gardenpot', 'pendant', 'floorlamp', 'bookcase', 'loungeset', 'lounger', 'parasol', 'barstool', 'kitchen', 'lavender', 'bush', 'desk', 'rug', 'bollard', 'vase', 'books', 'fireplace', 'pouf'];
+const FURN_KEYS = ['sectional', 'sofa', 'lounger_arm', 'coffee', 'dining2', 'bed', 'officechair', 'olive', 'cypress', 'palmpot', 'monstera', 'gardenpot', 'pendant', 'floorlamp', 'bookcase', 'loungeset', 'lounger', 'parasol', 'barstool', 'lavender', 'desk', 'rug', 'bollard', 'vase', 'books', 'fireplace', 'pouf'];
 const FM = {};
-{ const ld = new GLTFLoader(); await Promise.all(FURN_KEYS.map(async k => { try { const g = await ld.loadAsync('/work/furn/' + k + '.glb'); FM[k] = prepModel(g.scene); } catch (e) { } })); }
-function prepModel(m) { m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); const size = bb.getSize(V(0, 0, 0)), ctr = bb.getCenter(V(0, 0, 0));
+{ const ld = new GLTFLoader(); await Promise.all(FURN_KEYS.map(async k => { try { const g = await ld.loadAsync('/work/furn/' + k + '.glb'); FM[k] = prepModel(g.scene, k); } catch (e) { } })); }
+const TINT = { rug: '#cbbfae' };
+function prepModel(m, key) { m.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(m); const size = bb.getSize(V(0, 0, 0)), ctr = bb.getCenter(V(0, 0, 0));
   m.traverse(o => { if (!o.isMesh) return; o.castShadow = true; o.receiveShadow = true; const ms = Array.isArray(o.material) ? o.material : [o.material];
     const nm = ms.map(mt => { const mm = (mt.transmission || 0) > 0 ? new THREE.MeshPhysicalMaterial({ color: '#cfd8dc', roughness: .05, transparent: true, opacity: .25, depthWrite: false }) : mt.clone();
-      mm.envMapIntensity = .7; if (mm.alphaTest === 0 && mm.transparent && mm.map) mm.alphaTest = .4; return clip(mm, true); });
+      mm.envMapIntensity = .7; if (TINT[key] && mm.color) { mm.color.set(TINT[key]); if (mm.map) mm.map = null; } if (mm.alphaTest === 0 && mm.transparent && mm.map) mm.alphaTest = .4; return clip(mm, true); });
     o.material = Array.isArray(o.material) ? nm : nm[0]; });
   return { m, size, ctr, min: bb.min.clone() }; }
 function place(key, x, y, z, yaw, fit, parent, clayMat = CLAY) {
