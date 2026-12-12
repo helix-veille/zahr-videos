@@ -14,7 +14,7 @@ const id=path.basename(outMp4,'.mp4');const tmp=path.join(work,'tmp_'+id);fs.mkd
 async function voice(){
   const text=spec.voice;if(!text)return null;
   // voix déjà générée lors d'un essai précédent : on la réutilise (économise le quota)
-  const vf=path.join(tmp,'voice.mp3'),af=path.join(tmp,'alignment.json');
+  const vdir=path.join(work,'voices');fs.mkdirSync(vdir,{recursive:true});const vf=path.join(vdir,id+'.mp3'),af=path.join(vdir,id+'.json');
   if(fs.existsSync(vf)&&fs.existsSync(af)){const e=JSON.parse(fs.readFileSync(af)).character_end_times_seconds;return {file:vf,dur:e[e.length-1]}}
   const body=path.join(tmp,'tts.json'),resp=path.join(tmp,'tts_resp.json');
   fs.writeFileSync(body,JSON.stringify({text,model_id:'eleven_multilingual_v2',voice_settings:{stability:.45,similarity_boost:.8,style:.25,use_speaker_boost:true}}));
@@ -23,8 +23,8 @@ async function voice(){
     '-H','Content-Type: application/json','-H','xi-api-key: fourni-par-le-proxy','--data-binary','@'+body]).trim();
   if(code!=='200'){console.error('ElevenLabs',code,fs.existsSync(resp)?fs.readFileSync(resp,'utf8').slice(0,300):'');return null}
   const d=JSON.parse(fs.readFileSync(resp,'utf8'));
-  const f=path.join(tmp,'voice.mp3');fs.writeFileSync(f,Buffer.from(d.audio_base64,'base64'));
-  fs.writeFileSync(path.join(tmp,'alignment.json'),JSON.stringify(d.alignment));
+  const f=vf;fs.writeFileSync(f,Buffer.from(d.audio_base64,'base64'));
+  fs.writeFileSync(af,JSON.stringify(d.alignment));
   const ends=d.alignment.character_end_times_seconds;
   // compteur de caractères du mois (offre gratuite : 10 000 / mois)
   const uf=path.join(ROOT,'usage.json');const u=fs.existsSync(uf)?JSON.parse(fs.readFileSync(uf)):{};const m=new Date().toISOString().slice(0,7);
@@ -37,7 +37,7 @@ function sfx(){const d=path.join(work,'sfx');fs.mkdirSync(d,{recursive:true});
 (async()=>{
   const v=process.env.PREVIEW?null:await voice();
   if(!v)console.error('⚠ pas de voix : vidéo produite avec bruitages seuls');
-  const duration=Math.max(10,Math.min(15,v?v.dur+VOICE_DELAY+2.2:12));
+  const duration=Math.max(10.4,Math.min(15,v?v.dur+VOICE_DELAY+2.2:12));
   const sfxDir=sfx();
   // page : moteur + script injecté, dans le dossier des captures
   const html=fs.readFileSync(path.join(ROOT,'engine.html'),'utf8').replace('<script>',`<script>window.SPEC=${JSON.stringify({...spec,duration}).replace(/</g,'\\u003c')};</script><script>`);
