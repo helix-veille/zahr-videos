@@ -29,6 +29,8 @@ SHOTS = {  # position caméra, cible, focale, ouverture
     'diner': ((13.0, -1.5, 1.6), (7, 3, 1.3), 20, 4),
     'chambre': ((-3.5, -1.2, 5.85), (4.6, -4.6, 5.0), 20, 4),
     'lounge': ((-1.8, -5.6, 1.7), (3, -9.6, .6), 24, 4),
+    'billard': ((.2, -3.6, 5.95), (-3.4, 1.4, 5.2), 20, 4),
+    'spa': ((-6.8, -2.0, 5.7), (-11.6, 3.4, 4.7), 20, 4),
 }
 CAM, TGT, LENS, FSTOP = SHOTS[SHOT]
 
@@ -130,7 +132,9 @@ nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 5; n
 bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .06; nt.links.new(nz.outputs[0], bp.inputs['Height'])
 nt.links.new(bp.outputs[0], nt.nodes['Principled BSDF'].inputs['Normal']); M['water'] = w
 M['stucco'] = plain('stucco', (.80, .78, .74), .85); M['fabric'] = plain('fabric', (.72, .67, .59), .95); M['rug'] = plain('rug', (.78, .76, .72), 1.0)
-M['cove'] = plain('cove', (0, 0, 0), .5, emit=(1, .78, .55), estr=6); M['glow'] = plain('glow', (0, 0, 0), .5, emit=(1, .78, .55), estr=2); M['linen'] = plain('linen', (.9, .89, .86), .9)
+M['cove'] = plain('cove', (0, 0, 0), .5, emit=(1, .78, .55), estr=6); M['glow'] = plain('glow', (0, 0, 0), .5, emit=(1, .78, .55), estr=2)
+M['felt'] = plain('felt', (.05, .09, .07), .95); M['rain'] = plain('rain', (1, 1, 1), .1, emit=(.8, .9, 1), estr=1.5)
+M['bottle'] = plain('bottle', (.02, .05, .03), .08); M['amber'] = plain('amber', (.25, .1, .02), .08); M['linen'] = plain('linen', (.9, .89, .86), .9)
 
 def box(x0, y0, z0, x1, y1, z1, mat, name='bloc', bevel=.008):
     bpy.ops.mesh.primitive_cube_add(location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
@@ -299,8 +303,11 @@ for i in range(5):
 box(PX0 - .45, PY0 - .45, -.03, PX1 + .45, PY0 - .4, 0, M['led'], 'liseré', 0)
 box(-.5, -10.5, -1.6, 4.5, -7, .12, M['marble'], 'îlot', .015)
 put('stone_fire_pit', 2.6, -8.7, h=.4, z=.12)
-bpy.ops.mesh.primitive_uv_sphere_add(radius=.2, location=(2.6, -8.7, .72)); f = bpy.context.object; f.scale = (1, 1, 1.9)
+bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=.1, radius2=0, depth=.55, location=(2.6, -8.7, .8)); f = bpy.context.object; bpy.ops.object.shade_smooth()
 f.data.materials.append(plain('flamme', (1, .5, .1), 1, emit=(1, .42, .1), estr=45)); f.visible_shadow = False
+for dx, dy, r, h in [(.14, .05, .07, .36), (-.12, .08, .08, .42), (.03, -.14, .06, .3), (-.06, -.08, .09, .48), (.1, -.1, .05, .26)]:   # langues de flamme
+    bpy.ops.mesh.primitive_cone_add(vertices=16, radius1=r, radius2=0, depth=h, location=(2.6 + dx, -8.7 + dy, .55 + h / 2)); o = bpy.context.object
+    o.data.materials.append(f.data.materials[0]); o.visible_shadow = False; bpy.ops.object.shade_smooth()
 bpy.ops.object.light_add(type='POINT', location=(2.6, -8.7, 1.1)); l = bpy.context.object.data; l.energy = 1500 * LUM; l.color = (1, .55, .25); l.shadow_soft_size = .3
 put('pachira_aquatica_01', .2, -9.2, h=2.8, z=.12, var=3); put('fern_02', 0.3, -7.6, h=.9, z=.12); put('fern_02', 3.6, -7.3, h=.8, z=.12)
 
@@ -420,6 +427,67 @@ for x in (1.3, 2.3, 3.3): box(x, -10.33, .6, x + .8, -10.12, 1.0, M['linen'], 'c
 for x, y in [(-.2, -7.3), (4.2, -7.3), (-.2, -10.2)]:
     box(x - .1, y - .1, .12, x + .1, y + .1, .16, M['frame'], 'lanterne', .003); box(x - .07, y - .07, .16, x + .07, y + .07, .42, M['cove'], 'lanterne', 0)
     box(x - .1, y - .1, .42, x + .1, y + .1, .46, M['frame'], 'lanterne', .003)
+
+def rings(cx, cy, zs, ztop):   # lustre à anneaux lumineux suspendus
+    for (r, tx, ty), zc in zip([(.75, .10, .04), (.52, -.14, .08), (.34, .06, -.16)], zs):
+        bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.02, major_segments=96, minor_segments=10, location=(cx, cy, zc), rotation=(tx, ty, 0))
+        o = bpy.context.object; o.data.materials.append(M['cove']); bpy.ops.object.shade_smooth()
+        for k in range(3):
+            a = k * 2.094; box(cx + r * math.cos(a) - .003, cy + r * math.sin(a) - .003, zc, cx + r * math.cos(a) + .003, cy + r * math.sin(a) + .003, ztop, M['frame'], 'fil lustre', 0)
+    box(cx - .15, cy - .15, ztop - .04, cx + .15, cy + .15, ztop, M['frame'], 'rosace lustre', .004)
+def lantern(x, y, z):
+    box(x - .1, y - .1, z, x + .1, y + .1, z + .04, M['frame'], 'lanterne', .003); box(x - .07, y - .07, z + .04, x + .07, y + .07, z + .3, M['cove'], 'lanterne', 0)
+    box(x - .1, y - .1, z + .3, x + .1, y + .1, z + .34, M['frame'], 'lanterne', .003)
+# salle de billard à l'étage : table, lustre à anneaux, bar rétroéclairé, banquette
+bx0, bx1, by0, by1 = -2.9, -1.3, -1.0, 1.9
+box(bx0 - .9, by0 - .9, ZF, bx1 + .9, by1 + .9, ZF + .02, M['rug'], 'tapis billard', .006)
+box(bx0 + .25, by0 + .3, ZF, bx1 - .25, by1 - .3, ZF + .62, M['kitchen'], 'pied billard', .01)
+box(bx0, by0, ZF + .62, bx1, by1, ZF + .8, M['deck'], 'cadre billard', .012)
+box(bx0 + .12, by0 + .12, ZF + .8, bx1 - .12, by1 - .12, ZF + .806, M['felt'], 'drap billard', 0)
+for a in [(bx0, by0, bx1, by0 + .12), (bx0, by1 - .12, bx1, by1), (bx0, by0, bx0 + .12, by1), (bx1 - .12, by0, bx1, by1)]:
+    box(a[0], a[1], ZF + .8, a[2], a[3], ZF + .84, M['deck'], 'bande billard', .006)
+for i, (x, y) in enumerate([(0, 0), (-.03, .052), (.03, .052), (-.06, .104), (0, .104), (.06, .104)]): ball(-2.1 + x, 1.0 + y, ZF + .834, .028, M['frame'] if i == 4 else M['linen'])
+ball(-2.1, -.4, ZF + .834, .028, M['linen']); box(-1.78, -.7, ZF + .845, -1.755, .75, ZF + .865, M['soffit'], 'queue billard', .004)
+rings(-2.1, .45, (ZF + 2.2, ZF + 2.04, ZF + 1.9), Z3 - .32)
+box(-5.69, -3.0, ZF + .85, -5.64, 3.0, ZF + 2.4, M['soffit'], 'fond de bar', .004)
+for i in range(3):
+    z = ZF + 1.0 + i * .46; box(-5.64, -3.0, z, -5.32, 3.0, z + .03, M['kitchen'], 'étagère bar', .004); box(-5.64, -3.0, z - .015, -5.62, 3.0, z, M['cove'], 'gorge bar', 0)
+    for k in range(22):   # bouteilles dessinées (le modèle Poly Haven apporte un verre que cette version d'Unreal ne compile pas)
+        y = -2.8 + k * .26 + random.uniform(-.03, .03); m = M['bottle'] if k % 3 else M['amber']
+        bpy.ops.mesh.primitive_cylinder_add(vertices=20, radius=.037, depth=.22, location=(-5.47, y, z + .14)); o = bpy.context.object; o.data.materials.append(m); bpy.ops.object.shade_smooth()
+        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=.013, depth=.1, location=(-5.47, y, z + .3)); o = bpy.context.object; o.data.materials.append(m); bpy.ops.object.shade_smooth()
+box(-4.95, -2.7, ZF, -4.35, 2.7, ZF + 1.02, M['kitchen'], 'comptoir bar', .008); box(-5.0, -2.75, ZF + 1.02, -4.3, 2.75, ZF + 1.06, M['marble'], 'dessus bar', .005)
+box(-4.33, -2.7, ZF + .02, -4.31, 2.7, ZF + .05, M['warm'], 'led bar', 0)
+for y in (-1.9, -.65, .65, 1.9): put('bar_chair_round_01', -3.9, y, h=.78, z=ZF, rot=math.pi / 2)
+box(-4.6, 4.25, ZF + .1, -.4, 5.15, ZF + .42, M['fabric'], 'banquette billard', .05); box(-4.6, 5.05, ZF + .1, -.4, 5.3, ZF + .82, M['fabric'], 'dossier billard', .05)
+for x in (-4.3, -3.2, -2.1, -1.0): box(x, 4.95, ZF + .42, x + .5, 5.1, ZF + .8, M['linen'], 'coussin billard', .06)
+# spa sur le toit-terrasse : jacuzzi en pierre, sauna vitré, lits de repos, lanternes
+ZT = H1 + .45
+box(-14.4, -2.4, ZT, -6.05, 9.2, ZT + .04, M['deck'], 'terrasse spa', .004)
+jx0, jx1, jy0, jy1 = -12.6, -9.4, -1.6, 1.6
+for a in [(jx0, jy0, jx1, jy0 + .3), (jx0, jy1 - .3, jx1, jy1), (jx0, jy0, jx0 + .3, jy1), (jx1 - .3, jy0, jx1, jy1)]:
+    box(a[0], a[1], ZT + .04, a[2], a[3], ZT + .6, M['stucco'], 'bassin spa', .01)
+box(jx0 + .3, jy0 + .3, ZT + .04, jx1 - .3, jy1 - .3, ZT + .1, M['tiles'], 'fond spa', 0); box(jx0 + .3, jy0 + .3, ZT + .1, jx1 - .3, jy1 - .3, ZT + .5, M['water'], 'eau spa', 0)
+for a in [(jx0 - .02, jy0 - .02, jx1 + .02, jy0), (jx0 - .02, jy1, jx1 + .02, jy1 + .02), (jx0 - .02, jy0, jx0, jy1), (jx1, jy0, jx1 + .02, jy1)]:
+    box(a[0], a[1], ZT + .04, a[2], a[3], ZT + .07, M['warm'], 'led spa', 0)
+box(jx1, -.6, ZT + .04, jx1 + .45, .6, ZT + .32, M['stucco'], 'marche spa', .01)
+for y in (3.0, 4.3):
+    box(-9.3, y, ZT + .04, -7.2, y + .9, ZT + .2, M['kitchen'], 'lit de repos', .01); box(-9.25, y + .03, ZT + .2, -7.25, y + .87, ZT + .36, M['fabric'], 'matelas repos', .05)
+    box(-9.2, y + .15, ZT + .36, -8.7, y + .75, ZT + .5, M['linen'], 'coussin repos', .07); box(-7.9, y + .25, ZT + .36, -7.45, y + .65, ZT + .44, M['linen'], 'serviette', .03)
+for x, y in [(-13.0, -2.0), (-9.0, -2.0), (-13.2, 2.2), (-8.6, 2.4), (-6.6, 5.6)]: lantern(x, y, ZT + .04)
+sx0, sx1, sy0, sy1 = -14.2, -10.4, 5.4, 9.0
+box(sx0, sy1 - .1, ZT + .04, sx1, sy1, ZT + 2.5, M['soffit'], 'sauna fond', .004); box(sx0, sy0, ZT + .04, sx0 + .1, sy1, ZT + 2.5, M['soffit'], 'sauna côté', .004)
+box(sx1 - .1, sy0, ZT + .04, sx1, sy1, ZT + 2.5, M['soffit'], 'sauna côté', .004); box(sx0 - .1, sy0 - .1, ZT + 2.5, sx1 + .1, sy1 + .1, ZT + 2.62, M['plaster'], 'sauna toit', .006)
+box(sx0 + .1, sy0, ZT + 2.48, sx1 - .1, sy1 - .1, ZT + 2.5, M['soffit'], 'sauna plafond', 0); box(sx0 + .1, sy0 + .02, ZT + .04, sx1 - .1, sy0 + .05, ZT + 2.48, M['glass'], 'sauna vitre', 0)
+box(sx0 + .1, sy1 - 1.0, ZT + .04, sx1 - .1, sy1 - .1, ZT + .48, M['soffit'], 'sauna banc', .006); box(sx0 + .1, sy1 - .55, ZT + .48, sx1 - .1, sy1 - .1, ZT + .95, M['soffit'], 'sauna banc haut', .006)
+box(sx0 + .12, sy1 - 1.02, ZT + .4, sx1 - .12, sy1 - 1.0, ZT + .43, M['warm'], 'led sauna', 0); box(sx0 + .12, sy1 - .57, ZT + .87, sx1 - .12, sy1 - .55, ZT + .9, M['warm'], 'led sauna', 0)
+box(sx0 + .12, sy1 - .12, ZT + 2.4, sx1 - .12, sy1 - .1, ZT + 2.43, M['warm'], 'led sauna', 0); spot(-12.3, 6.8, ZT + 2.48, 250)
+box(-14.5, -2.5, ZT, -6.05, -2.46, ZT + 1.05, M['glass'], 'garde-corps spa', 0); box(-14.5, -2.5, ZT, -14.46, 9.3, ZT + 1.05, M['glass'], 'garde-corps spa', 0)
+put('potted_plant_02', -7.0, -1.6, h=1.5, z=ZT + .04); put('potted_plant_02', -13.6, 4.4, h=1.3, z=ZT + .04)
+# rideau d'eau : portique en roche au bord est du bassin, filets d'eau éclairés
+box(12.4, -12.5, -.25, 13.0, -12.0, 3.2, M['rock'], 'pile rideau', .02); box(12.4, -6.0, -.25, 13.0, -5.5, 3.2, M['rock'], 'pile rideau', .02)
+box(11.55, -12.5, 3.2, 13.0, -5.5, 3.5, M['plaster'], 'linteau rideau', .01); box(11.7, -12.4, 3.18, 11.8, -5.6, 3.2, M['warm'], 'led rideau', 0)
+for i in range(66): box(11.746, -12.3 + i * .1, -.06, 11.754, -12.292 + i * .1, 3.19, M['rain'], 'filet eau', 0)
 
 PLANTS = bank('plantes murales', ['fern_02', 'calathea_orbifolia_01'])
 mv = quad(0, 0, 1, 1, 0, 'mur végétal'); mv.data.clear_geometry()   # panneau vertical devant le mur arrière du salon

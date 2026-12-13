@@ -50,3 +50,4 @@ Ressources téléchargées par `pipeline/blender/assets.py` ; non versionnées (
 - Poly Haven (CC0) : textures `wool_boucle`, `rough_linen`, `knitted_fleece` ; modèles `ceramic_vase_01`, `ceramic_vase_03`, `brass_vase_02`, `wooden_bowl_01`.
 - Quixel Megascans via Fab (licence standard Fab, acceptée pour ce projet) — surfaces 8K : Black Marble Tiles, Slate Rock, Gray Plaster, Clean Wood Planks, Forest Floor.
 - Voix off : synthèse vocale Gemini (compte ZAHR). Aucune musique dans la vidéo versionnée.
+- V4 : salle de billard, spa, rideau d'eau et bouteilles modélisés par script (aucune ressource externe supplémentaire).

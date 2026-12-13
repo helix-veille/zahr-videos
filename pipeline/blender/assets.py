@@ -12,7 +12,7 @@ MOD = ['pine_tree_01', 'fir_tree_01', 'fern_02', 'grass_medium_01', 'grass_mediu
        'shrub_04', 'rock_moss_set_01', 'rock_moss_set_02', 'namaqualand_boulder_02', 'boulder_01', 'pachira_aquatica_01', 'potted_plant_02',
        'calathea_orbifolia_01', 'jacaranda_tree', 'island_tree_01', 'modern_arm_chair_01', 'mid_century_lounge_chair',
        'modern_coffee_table_01', 'sofa_03', 'bar_chair_round_01', 'modern_ceiling_lamp_01', 'stone_fire_pit', 'planter_box_01', 'moss_01',
-       'ceramic_vase_01', 'ceramic_vase_03', 'brass_vase_02', 'decorative_book_set_01', 'wooden_bowl_01']
+       'ceramic_vase_01', 'ceramic_vase_03', 'brass_vase_02', 'wooden_bowl_01']
 def get(url, path):
     if os.path.exists(path) and os.path.getsize(path) > 0: return
     os.makedirs(os.path.dirname(path), exist_ok=True)

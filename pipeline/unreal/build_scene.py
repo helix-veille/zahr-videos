@@ -171,6 +171,9 @@ def materials():
         rug=pbr('rug', 'knitted_fleece', .8, (1.0, .97, .92)),
         cove=plain('cove', (0, 0, 0), .5, 0, (1, .72, .45), 2.2),
         glow=plain('glow', (0, 0, 0), .5, 0, (1, .72, .45), .55),
+        felt=pbr('felt', 'rough_linen', .3, (.1, .2, .16)),
+        rain=plain('rain', (.6, .7, .75), .1, 0, (.75, .9, 1), .3),
+        bottle=plain('bottle', (.015, .04, .025), .08), amber=plain('amber', (.22, .08, .015), .08),
         glass=clear('glass', (.02, .025, .025), .06, .75),
         water=clear('water', (.01, .09, .09), .55, .95, .03),
     )
@@ -295,7 +298,7 @@ def vegetation():
         for i in range(13):
             a = random.uniform(0, 6.283); r = random.uniform(470, 680); ht = random.uniform(45, 105); s = ht * 100 / max(h, (bb.max.x - bb.min.x) * .5)
             m = eas.spawn_actor_from_object(MESH[n], V(r * math.cos(a), r * math.sin(a), -ht * .2), unreal.Rotator(0, 0, random.uniform(0, 360)))
-            m.set_actor_scale3d(unreal.Vector(s * 1.3, s * 1.3, s)); m.set_actor_label('Relief')
+            m.set_actor_scale3d(unreal.Vector(s * 2.6, s * 2.6, s * .75)); m.set_actor_label('Relief')
     plant(by)
 def main():
     step('modèles', import_models); va = step('villa', import_villa); M = step('matières', materials)

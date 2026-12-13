@@ -3,8 +3,8 @@
 # Entrées : <Frames>\real\f.00000.jpeg ... (film complet) et <Frames>\clay\f.000NN.jpeg (passage maquette blanche).
 param([string]$Frames = "C:\ZAHR-rendu\rendus\video", [string]$Out = "$PSScriptRoot\..\..\videos\zahr-villa-unreal.mp4",
       [double]$ClayAt = 2.667, [int]$Fps = 30, [int]$Crf = 20,
-      [string]$Music = "", [double]$MusicStart = 13.15, [string]$Voice = "", [double[]]$VoiceAt = @(0.3, 2.9, 9.0, -7.3),
-      [int[]]$Cuts = @(80, 239, 318, 398, 478, 557, 637, 716, 756, 796))   # premières images de chaque plan (render_video.py)   # musique facultative : extrait démarré à MusicStart (s), coupes calées dessus
+      [string]$Music = "", [double]$MusicStart = 13.15, [string]$Voice = "", [double[]]$VoiceAt = @(0.3, 2.9, 9.0, 19.6, -7.3),
+      [int[]]$Cuts = @(80, 239, 318, 398, 478, 557, 637, 716, 756, 796, 876, 955))   # premières images de chaque plan (render_video.py)   # musique facultative : extrait démarré à MusicStart (s), coupes calées dessus
 $ff = (Get-Command ffmpeg -ErrorAction SilentlyContinue).Source
 if (-not $ff) { $ff = (Get-ChildItem "$env:LOCALAPPDATA\Microsoft\WinGet\Packages" -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName }
 if (-not $ff) { throw "ffmpeg introuvable" }
