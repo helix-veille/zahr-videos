@@ -68,7 +68,8 @@ def import_villa():
     v = meshes_in(f'{ROOT}/Arch/villa')[0]; b = v.get_bounding_box()
     log('villa bornes', b.min, b.max, 'matières', [str(m.material_slot_name) for m in v.static_materials])
     t = meshes_in(f'{ROOT}/Arch/terrain')[0]
-    for sm in (v, t):   # géométrie exacte : pas de Nanite ni de simplification sur l'architecture
+    nanite(t)
+    for sm in (v,):   # géométrie exacte : pas de Nanite ni de simplification sur l'architecture
         try:
             s = sm.get_editor_property('nanite_settings'); s.set_editor_property('enabled', False)
             unreal.get_editor_subsystem(unreal.StaticMeshEditorSubsystem).set_nanite_settings(sm, s, True)
@@ -103,7 +104,7 @@ def const(m, v, y):
     else: e = E(m, 'Constant3Vector', -300, y); e.set_editor_property('constant', unreal.LinearColor(v[0], v[1], v[2], 1))
     return e
 
-def pbr(key, tex, tile, tint=(1, 1, 1), rmul=1.0, radd=0.0, invert=False):
+def pbr(key, tex, tile, tint=(1, 1, 1), rmul=1.0, radd=0.0, invert=False, disp=0.0, desat=0.0):
     m = new_mat(key); uv = E(m, 'TextureCoordinate', -1100, 0); uv.set_editor_property('u_tiling', 1 / tile); uv.set_editor_property('v_tiling', 1 / tile)
     def ts(kind, y, sampler):
         t = texture(tex, kind)
@@ -112,13 +113,24 @@ def pbr(key, tex, tile, tint=(1, 1, 1), rmul=1.0, radd=0.0, invert=False):
     ST = unreal.MaterialSamplerType
     d = ts('diff', 0, ST.SAMPLERTYPE_COLOR); src, out = d, 'RGB'
     if invert: om = E(m, 'OneMinus', -600, 0); C(d, 'RGB', om, ''); src, out = om, ''
-    mu = E(m, 'Multiply', -450, 0); C(src, out, mu, 'A'); C(const(m, tint, 120), '', mu, 'B'); P(mu, '', 'MP_BASE_COLOR')
+    mu = E(m, 'Multiply', -450, 0); C(src, out, mu, 'A'); C(const(m, tint, 120), '', mu, 'B')
+    if desat:   # bois Poly Haven trop orange : on retire une partie de la saturation
+        dz = E(m, 'Desaturation', -300, 0); C(mu, '', dz, ''); C(const(m, desat, 220), '', dz, 'Fraction'); P(dz, '', 'MP_BASE_COLOR')
+    else: P(mu, '', 'MP_BASE_COLOR')
     r = ts('rough', 300, ST.SAMPLERTYPE_LINEAR_COLOR)
     if r:
         a = E(m, 'Multiply', -600, 300); C(r, 'R', a, 'A'); a.set_editor_property('const_b', rmul)
         b = E(m, 'Add', -450, 300); C(a, '', b, 'A'); b.set_editor_property('const_b', radd); P(b, '', 'MP_ROUGHNESS')
     n = ts('nor', 600, ST.SAMPLERTYPE_NORMAL)
     if n: P(n, 'RGB', 'MP_NORMAL')
+    ao = ts('ao', 900, ST.SAMPLERTYPE_LINEAR_COLOR)
+    if ao: P(ao, 'R', 'MP_AMBIENT_OCCLUSION')
+    dp = ts('disp', 1200, ST.SAMPLERTYPE_LINEAR_COLOR) if disp else None
+    if dp:   # relief réel (tessellation Nanite) : seulement sur les maillages Nanite opaques
+        try:
+            P(dp, 'R', 'MP_DISPLACEMENT'); m.set_editor_property('enable_tessellation', True)
+            ds = m.get_editor_property('displacement_scaling'); ds.set_editor_property('magnitude', disp); ds.set_editor_property('center', .5); m.set_editor_property('displacement_scaling', ds)
+        except Exception as e: log('relief indisponible', key, e)
     mel.recompile_material(m); eal.save_loaded_asset(m); return m
 
 def plain(key, col, rough=.5, metal=0.0, emit=None, estr=0.0):
@@ -136,16 +148,17 @@ def clear(key, col, opa_min, opa_max, rough=.02):   # verre et eau : translucide
     l = E(m, 'LinearInterpolate', -300, 400); l.set_editor_property('const_a', opa_min); l.set_editor_property('const_b', opa_max); C(f, '', l, 'Alpha'); P(l, '', 'MP_OPACITY')
     mel.recompile_material(m); eal.save_loaded_asset(m); return m
 
+MS = lambda ms, ph: ('ms_' + ms) if os.path.isdir(f'{PH}/tex/ms_{ms}') else ph
 def materials():
     return dict(
-        plaster=pbr('plaster', 'rough_plaster_03', 2.5, (.085, .085, .09), .6, .3),
-        rock=pbr('rock', 'dark_rock', 3.0, (.4, .4, .42), .7, .1),
-        soffit=pbr('soffit', 'wood_planks', 3.0, (.5, .4, .32), .6, .15),
-        parquet=pbr('parquet', 'wood_floor', 2.5, (.5, .4, .31), .22, .04),
-        marble=pbr('marble', 'marble_01', 2.0, (.32, .32, .33), .15, .03, invert=True),
-        lawn=pbr('lawn', 'leafy_grass', 3.0, (.13, .2, .075)),
+        plaster=pbr('plaster', MS('plaster', 'rough_plaster_03'), 3.0, (.2, .2, .21) if MS('plaster', '') else (.085, .085, .09), .8, .15),
+        rock=pbr('rock', MS('rock', 'dark_rock'), 3.5, (.55, .55, .57) if MS('rock', '') else (.4, .4, .42), .9, .05),
+        soffit=pbr('soffit', MS('planks', 'wood_planks'), 3.0, (.8, .72, .64) if MS('planks', '') else (.62, .5, .42), .8, .1, desat=0 if MS('planks', '') else .5),
+        parquet=pbr('parquet', MS('parquet', 'wood_floor'), 3.0, (.75, .68, .6) if MS('parquet', '') else (.6, .5, .42), .5 if MS('parquet', '') else .3, .04, desat=0 if MS('parquet', '') else .55),
+        marble=pbr('marble', 'ms_marble', 2.4, (1, 1, 1), .6, .02) if MS('marble', '') else pbr('marble', 'marble_01', 2.0, (.32, .32, .33), .15, .03, invert=True),
+        lawn=pbr('lawn', MS('ground', 'leafy_grass'), 4.0, (.7, .75, .6) if MS('ground', '') else (.13, .2, .075), disp=6.0),
         tiles=pbr('tiles', 'large_grey_tiles', 1.5, (.2, .5, .5), .3),
-        deck=pbr('deck', 'wood_planks', 2.2, (.42, .34, .27), .7, .15),
+        deck=pbr('deck', MS('planks', 'wood_planks'), 2.6, (.6, .54, .48) if MS('planks', '') else (.5, .42, .36), .9, .1, desat=0 if MS('planks', '') else .5),
         frame=plain('frame', (.02, .02, .022), .35, .8),
         kitchen=plain('kitchen', (.014, .014, .015), .3),
         led=plain('led', (0, 0, 0), .5, 0, (.7, .95, 1.0), 6),
@@ -198,7 +211,7 @@ def level(villa, terrain, M):
     # lumières artificielles chaudes
     def lamp(cls, loc, lm, rot=(0, 0, 0), **kw):
         a = spawn(cls, loc, rot); c = a.light_component
-        setp(c, **{**dict(intensity_units=unreal.LightUnits.LUMENS, intensity=lm, use_temperature=True, temperature=3300.0, attenuation_radius=900.0, mobility=unreal.ComponentMobility.MOVABLE), **kw})
+        setp(c, **{**dict(intensity_units=unreal.LightUnits.LUMENS, intensity=lm, use_temperature=True, temperature=3900.0, attenuation_radius=900.0, mobility=unreal.ComponentMobility.MOVABLE), **kw})
         return a
     for sp in SCENE['spots']:
         lamp(unreal.SpotLight, (sp['x'], sp['y'], sp['z'] - .08), sp['w'] * .11, (0, -90, 0), outer_cone_angle=math.degrees(sp['size']) / 2, inner_cone_angle=12.0, source_radius=4.0)
