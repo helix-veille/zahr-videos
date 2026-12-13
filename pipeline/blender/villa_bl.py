@@ -3,7 +3,7 @@ Usage : blender -b -P villa_bl.py -- <sortie.png> [pourcentage=50] [échantillon
         (ou python villa_bl.py -- ... avec le module bpy)
 Ressources : assets.py puis lighten.py (Poly Haven, CC0) dans $PH (défaut C:\\ZAHR-rendu\\ph).
 Plans : hero, pool, living, aerial. Réglages : voir LISEZMOI.md."""
-import bpy, math, os, random, sys, time, warnings
+import bpy, json, math, os, random, sys, time, warnings
 from mathutils import Vector
 
 warnings.filterwarnings('ignore', category=DeprecationWarning)
@@ -29,6 +29,7 @@ CAM, TGT, LENS, FSTOP = SHOTS[SHOT]
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
+REC = dict(put=[], spots=[], scatter=[], shots=SHOTS)   # description de la scène pour Unreal (EXPORT=<dossier>)
 LIB = bpy.data.collections.new('LIB'); sc.collection.children.link(LIB)
 bpy.context.view_layer.layer_collection.children['LIB'].exclude = True
 
@@ -172,21 +173,23 @@ def load(a):
 def put(a, x, y, h=None, rot=None, var=None, sx=1.0, z=0.0):
     vs = load(a)
     if not vs: return None
-    c, size = vs[var % len(vs)] if var is not None else random.choice(vs)
+    vi = var % len(vs) if var is not None else random.randrange(len(vs)); c, size = vs[vi]
     e = bpy.data.objects.new(a, None); e.instance_type = 'COLLECTION'; e.instance_collection = c
     k = (h / size.z) if h else 1.0
     e.scale = (k * sx, k * sx, k); e.location = (x, y, z)
     e.rotation_euler = (0, 0, rot if rot is not None else random.uniform(0, 6.283))
+    REC['put'].append(dict(a=a, v=vi, x=x, y=y, z=z, rot=e.rotation_euler[2], k=k, sx=sx))
     sc.collection.objects.link(e); return e
 
 def bank(name, models, keep=None):
     """Collection de maillages recentrés (transformations figées) : source des semis par nœuds de géométrie."""
-    c = bpy.data.collections.new(name); LIB.children.link(c)
+    c = bpy.data.collections.new(name); LIB.children.link(c); c['src'] = []
     for a in models:
-        for vc, size in load(a):
+        for vi, (vc, size) in enumerate(load(a)):
             for o in vc.objects:
                 if o.type != 'MESH' or (keep and not keep(o.name, size)): continue
                 me = o.data.copy(); me.transform(o.matrix_world); c.objects.link(bpy.data.objects.new('b_' + o.name, me))
+                c['src'] = list(c['src']) + [f'{a}_{vi}']
     return c
 
 def scatter(zone, coll, near, far=None, r0=12, r1=70, smin=.7, smax=1.3, wall=False, seed=0):
@@ -194,6 +197,7 @@ def scatter(zone, coll, near, far=None, r0=12, r1=70, smin=.7, smax=1.3, wall=Fa
     n_var = len(coll.objects)
     if not n_var: return
     far = near if far is None else far
+    REC['scatter'].append(dict(zone=[list(zone.matrix_world @ v.co) for v in zone.data.vertices], src=list(coll['src']), near=near, far=far, r0=r0, r1=r1, smin=smin, smax=smax, wall=wall))
     g = bpy.data.node_groups.new('semis', 'GeometryNodeTree'); N = g.nodes.new; L = g.links.new
     g.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
     g.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
@@ -299,6 +303,7 @@ box(1, 8.2, 0, 13.5, 8.6, 2.4, M['kitchen'], 'cuisine', .004)
 def spot(x, y, z, watts, size=1.5):
     bpy.ops.object.light_add(type='SPOT', location=(x, y, z - .06)); l = bpy.context.object.data
     l.energy = watts * LUM; l.color = (1, .74, .5); l.spot_size = size; l.spot_blend = .8; l.shadow_soft_size = .04
+    REC['spots'].append(dict(x=x, y=y, z=z, w=watts, size=size))
     bpy.ops.mesh.primitive_cylinder_add(radius=.045, depth=.01, location=(x, y, z - .012)); d = bpy.context.object
     d.data.materials.append(M['spot']); d.visible_shadow = False
 for x in (-12, -9.5, -7, -4.5, -2, 2, 4.5, 7, 9.5, 12):
@@ -349,6 +354,31 @@ for z in [(-16.4, -17.4, 13.4, -15.7), (-15.4, -15.6, -13.6, 9), (12.6, -15.6, 1
     scatter(quad(*z), FOUGERES, 1.6, r0=1e4, r1=2e4, smin=1.0, smax=2.0, seed=80)   # fougères au pied des murs et du bassin
     scatter(quad(*z), HAUTE, 14, r0=1e4, r1=2e4, smin=1.5, smax=3.0, seed=81)
 scatter(quad(-5.6, -6.0, 5.6, 5.6, Z3 + .18), HERBE, 40, r0=1e4, r1=2e4, smin=.8, smax=1.5, seed=90)   # toit végétal
+
+if os.environ.get('EXPORT'):   # export pour Unreal : un seul maillage (UV en mètres) + description de la scène
+    D = os.environ['EXPORT'].replace('\\', '/'); os.makedirs(D, exist_ok=True)
+    for k, m in M.items(): m['key'] = k
+    bare = {}
+    objs = [o for o in sc.collection.objects if o.type == 'MESH' and not o.name.startswith(('zone', 'mur végétal', 'brume'))]
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in objs:
+        o.select_set(True)
+        for s in o.material_slots:
+            k = s.material.get('key', 'flame'); s.material = bare.setdefault(k, bpy.data.materials.new(k))
+    bpy.context.view_layer.objects.active = objs[0]; bpy.ops.object.convert(target='MESH')
+    for o in objs:
+        me = o.data; uv = me.uv_layers.active or me.uv_layers.new(); R = o.matrix_world.to_3x3()
+        for p in me.polygons:
+            n = R @ p.normal; ax = max(range(3), key=lambda i: abs(n[i]))
+            for li in p.loop_indices:
+                w = o.matrix_world @ me.vertices[me.loops[li].vertex_index].co
+                uv.data[li].uv = (w.y, w.z) if ax == 0 else (w.x, w.z) if ax == 1 else (w.x, w.y)
+    for name, grp in (('terrain', [o for o in objs if o.name.startswith('terrain')]), ('villa', [o for o in objs if not o.name.startswith('terrain')])):
+        bpy.ops.object.select_all(action='DESELECT')   # le terrain à part : un maillage de 600 m fausse la précision de la villa dans Unreal
+        for o in grp: o.select_set(True)
+        bpy.context.view_layer.objects.active = grp[0]; bpy.ops.object.join()
+        bpy.ops.export_scene.gltf(filepath=f'{D}/{name}.glb', use_selection=True, export_format='GLB', export_image_format='NONE')
+    json.dump(REC, open(f'{D}/scene.json', 'w'), indent=1); print('EXPORT', len(objs), 'objets ->', D); sys.exit(0)
 
 # ---------------------------------------------------------------- ciel HDRI, brume, caméra, rendu
 wd = bpy.data.worlds.new('ciel'); sc.world = wd
