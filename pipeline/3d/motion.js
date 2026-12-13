@@ -378,19 +378,19 @@ F.iso = (() => {
       scene.fog = null; scene.environmentIntensity = PAL.dark ? .45 : .55; renderer.toneMappingExposure = PAL.dark ? 1 : .92;
     },
     show(b) {
-      word.clear(); const T = text3D(b.word || '', .62); word.add(T.group); word.userData.T = T; if (T.width > 8) T.group.scale.setScalar(8 / T.width);
+      word.clear(); const T = text3D(b.word || '', 1.0); word.add(T.group); word.userData.T = T; if (T.width > 11) T.group.scale.setScalar(11 / T.width);
       chips.forEach(m => scene.remove(m)); chips = [];
-      (b.cards || []).concat(b.steps || []).forEach((c, j, a) => { const m = chipMesh(c, 2.3); m.userData.j = j; m.userData.n = a.length; m.userData.step = !!b.steps && j >= (b.cards || []).length; scene.add(m); chips.push(m); });
+      (b.cards || []).concat(b.steps || []).forEach((c, j, a) => { const m = chipMesh(c, 3.4); m.userData.j = j; m.userData.n = a.length; m.userData.step = !!b.steps && j >= (b.cards || []).length; scene.add(m); chips.push(m); });
       panel.userData.last = -1;
     },
     anim(b, k, tt, t) {
       const T = word.userData.T; if (T) animLetters(T, b.intro, (tt - (b.i ? 0 : HOOK_END - .2)) / 1.4, b.i);
       const cq = ortho.quaternion;
       const hasP = !!b.panel; panel.visible = hasP; if (hasP) { updPanel(panel, b.panel, tt - .35); const a = back(clamp((k - .12) / .3)); panel.scale.setScalar(Math.max(.001, a)); panel.position.set(0, 8.9 + (1 - a) * -2, -1.2); panel.quaternion.copy(cq); }
-      word.position.set(0, hasP ? 13.5 : 7.6, -1.2); word.quaternion.copy(cq);
+      word.position.set(0, hasP ? 13.8 : 8.2, -1.2); word.quaternion.copy(cq);
       chips.forEach(m => { const { j, n, step } = m.userData, a = back(clamp((k - .3 - j * .12) / .25)); m.visible = a > .01; m.scale.setScalar(Math.max(.001, a)); m.quaternion.copy(cq);
-        if (step) m.position.set(0, 0, 0).add(V((j - (n - 1) / 2) * 2.5, 1.2, 6.4));
-        else m.position.set((j % 2 ? 4.4 : -4.4), 4.5 + j * .5 + (1 - eo(a)) * -1.5, 1.4); });
+        if (step) m.position.set(0, 0, 0).add(V((j - (n - 1) / 2) * 3.6, 1.2, 6.4));
+        else m.position.set((j % 2 ? 5.2 : -5.2), 4.8 + j * .6 + (1 - eo(a)) * -1.5, 1.4); });
       accLight.position.set(0, 4, 3);
     },
     cam(b, u, t) { const zs = [7.2, 6.4, 8, 6.8]; const z = b.zoom || (b.panel ? 9.4 : zs[b.i % zs.length]);
