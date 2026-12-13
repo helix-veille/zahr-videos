@@ -24,6 +24,11 @@ SHOTS = {  # position caméra, cible, focale, ouverture
     'pool': ((-11, -19.5, 1.2), (3, -3, 3.4), 21, 4),
     'living': ((-12.6, 6.6, 1.55), (-3, -9, 0.9), 17, 4),
     'aerial': ((31, -45, 25), (0, -4, 1), 27, 8),
+    'salon': ((-3.2, -.8, 1.5), (-9, 6.5, 1.7), 18, 4),
+    'escalier': ((5.6, 1.0, 1.5), (1.2, 3.4, 2.1), 20, 4),
+    'diner': ((13.0, -1.5, 1.6), (7, 3, 1.3), 20, 4),
+    'chambre': ((-3.5, -1.2, 5.85), (4.6, -4.6, 5.0), 20, 4),
+    'lounge': ((-1.8, -5.6, 1.7), (3, -9.6, .6), 24, 4),
 }
 CAM, TGT, LENS, FSTOP = SHOTS[SHOT]
 
@@ -124,6 +129,8 @@ w = see_through(plain('eau', (.5, .82, .8), 0.02, 0, 1, ior=1.33), (.6, .9, .88)
 nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 5; nz.inputs['Detail'].default_value = 5
 bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = .06; nt.links.new(nz.outputs[0], bp.inputs['Height'])
 nt.links.new(bp.outputs[0], nt.nodes['Principled BSDF'].inputs['Normal']); M['water'] = w
+M['stucco'] = plain('stucco', (.80, .78, .74), .85); M['fabric'] = plain('fabric', (.72, .67, .59), .95); M['rug'] = plain('rug', (.78, .76, .72), 1.0)
+M['cove'] = plain('cove', (0, 0, 0), .5, emit=(1, .78, .55), estr=6); M['glow'] = plain('glow', (0, 0, 0), .5, emit=(1, .78, .55), estr=2); M['linen'] = plain('linen', (.9, .89, .86), .9)
 
 def box(x0, y0, z0, x1, y1, z1, mat, name='bloc', bevel=.008):
     bpy.ops.mesh.primitive_cube_add(location=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2))
@@ -239,12 +246,16 @@ def tint(coll, col):
 # ---------------------------------------------------------------- la villa (x : façade, y : profondeur, z : haut)
 H1, H2 = 3.6, 3.3
 Z2, Z3 = H1 + .45, H1 + .45 + H2
+HX0, HX1, HY0, HY1 = .65, 1.95, -1.3, 4.3   # trémie de l'escalier flottant
+def holed(x0, y0, z0, x1, y1, z1, mat, name, bevel=.008):
+    for a in [(x0, y0, HX0, y1), (HX1, y0, x1, y1), (HX0, y0, HX1, HY0), (HX0, HY1, HX1, y1)]:
+        box(a[0], a[1], z0, a[2], a[3], z1, mat, name, bevel)
 box(-14, -2, -.3, 14, 9, 0, M['parquet'], 'dalle rez')
 box(-14, 8.6, 0, 14, 9, H1, M['plaster'], 'mur arrière')
 box(-14.6, -2, 0, -13.8, 9, H1, M['rock'], 'mur de roche ouest', .03)
 box(-1.0, -1.2, 0, .6, 9, H1, M['rock'], 'refend roche', .03)
-box(-14.6, -2.6, H1, 6, 9.4, H1 + .45, M['plaster'], 'dalle étage')
-box(-14.6, -2.6, H1 - .02, 6, 9.4, H1, M['soffit'], 'sous-face', 0)
+holed(-14.6, -2.6, H1, 6, 9.4, H1 + .45, M['plaster'], 'dalle étage')
+holed(-14.6, -2.6, H1 - .02, 6, 9.4, H1, M['soffit'], 'sous-face', 0)
 for x0, x1 in [(-13.8, -1.0), (.6, 13.6)]:   # grandes baies
     box(x0, -1.95, 0, x1, -1.9, H1 - .05, M['glass'], 'baie', 0)
     n = int((x1 - x0) / 2.6)
@@ -265,7 +276,7 @@ box(-5.7, 5.62, Z2 + .3, 5.7, 5.7, Z3 - .32, M['soffit'], 'panneau bois étage',
 box(-5.7, -6.5, Z3 - .3, 5.7, -6.2, Z3, M['plaster'], 'linteau étage')
 box(-5.7, -6.5, Z2, 5.7, -6.2, Z2 + .3, M['plaster'], 'allège étage')
 box(-5.7, -6.4, Z2 + .3, 5.7, -6.36, Z3 - .3, M['glass'], 'baie étage', 0)
-box(-5.7, -6.2, Z2, 5.7, 5.7, Z2 + .3, M['parquet'], 'sol étage')
+holed(-5.7, -6.2, Z2, 5.7, 5.7, Z2 + .3, M['parquet'], 'sol étage')
 box(-5.7, -6.2, Z3 - .32, 5.7, 5.7, Z3 - .3, M['soffit'], 'plafond étage', 0)
 box(-6.05, -6.6, Z3 - .3, 6.05, -6.5, Z3 - .25, M['warm'], 'ruban étage', 0)
 box(-6, -6.5, Z3, 6, 6, Z3 + .15, M['plaster'], 'toit étage')
@@ -291,11 +302,11 @@ put('stone_fire_pit', 2.6, -8.7, h=.4, z=.12)
 bpy.ops.mesh.primitive_uv_sphere_add(radius=.2, location=(2.6, -8.7, .72)); f = bpy.context.object; f.scale = (1, 1, 1.9)
 f.data.materials.append(plain('flamme', (1, .5, .1), 1, emit=(1, .42, .1), estr=45)); f.visible_shadow = False
 bpy.ops.object.light_add(type='POINT', location=(2.6, -8.7, 1.1)); l = bpy.context.object.data; l.energy = 1500 * LUM; l.color = (1, .55, .25); l.shadow_soft_size = .3
-put('pachira_aquatica_01', .4, -9.7, h=2.8, z=.12, var=3); put('fern_02', 0.3, -7.6, h=.9, z=.12); put('fern_02', 4.0, -7.5, h=.8, z=.12)
+put('pachira_aquatica_01', .2, -9.2, h=2.8, z=.12, var=3); put('fern_02', 0.3, -7.6, h=.9, z=.12); put('fern_02', 3.6, -7.3, h=.8, z=.12)
 
 # intérieur : mobilier, spots encastrés visibles, mur végétal
-put('sofa_03', -8, 4, h=.85, rot=math.pi); put('modern_coffee_table_01', -8, 2.6, h=.4, rot=math.pi / 2)
-put('modern_arm_chair_01', -5, 1.5, h=.95, rot=2.4); put('mid_century_lounge_chair', -11.5, 1.6, h=1.0, rot=-2.3)
+put('mid_century_lounge_chair', -5.0, 6.0, h=1.0, rot=-2.5)
+put('modern_arm_chair_01', -5.2, .6, h=.95, rot=2.2)
 put('potted_plant_02', -12.8, 6.8, h=1.6); put('potted_plant_02', 12.6, .2, h=1.4)
 for i in range(4): put('bar_chair_round_01', 5 + i * 1.1, 2.2, h=.78, rot=math.pi)
 box(4.5, 3, 0, 9.5, 4, .95, M['marble'], 'îlot cuisine', .01)
@@ -307,16 +318,114 @@ def spot(x, y, z, watts, size=1.5):
     bpy.ops.mesh.primitive_cylinder_add(radius=.045, depth=.01, location=(x, y, z - .012)); d = bpy.context.object
     d.data.materials.append(M['spot']); d.visible_shadow = False
 for x in (-12, -9.5, -7, -4.5, -2, 2, 4.5, 7, 9.5, 12):
-    for y in (-.6, 2.6, 5.8): spot(x, y, H1 - .02, 700)
+    for y in (-.6, 2.6, 5.8): spot(x, y, H1 - (.44 if -12.6 < x < -1.9 else .02), 700)   # sous le plafond sculpté du salon
 for x in (-4, -1.5, 1, 3.5):
     for y in (-5, -1.5, 2): spot(x, y, Z3 - .32, 300)
 for x in (-11, -6, -1, 4, 9): spot(x, -2.3, H1 - .02, 350, 1.2)     # débord de toit sur la terrasse
 put('modern_arm_chair_01', -2.5, -4.5, h=.95, z=Z2 + .3, rot=.4); put('modern_arm_chair_01', -.8, -4.6, h=.95, z=Z2 + .3, rot=-.3)
+# ---------------------------------------------------------------- décoration intérieure (design ZAHR : minimal, pierre claire, bois cannelé, lumière en gorge)
+def sculpted_ceiling(x0, x1, y0, y1, zt, depth=.34, nx=420, ny=340):
+    """Plafond sculpté : strates ondulantes en staff, contremarches lumineuses (gorges)."""
+    sm = lambda a: a * a * (3 - 2 * a)
+    def hq(x, y):
+        u = x * .36 + 1.3 * math.sin(y * .47 + 1.0); v = y * .42 + 1.1 * math.sin(x * .31 + .4)
+        h = .5 + .5 * math.sin(u * 1.6 + 1.5 * math.sin(v * 1.25)); t = h * 3; fl = math.floor(t)
+        q = (fl + sm(min(1, max(0, (t - fl - .42) / .16)))) / 3
+        e = min(1, (x - x0) / .5, (x1 - x) / .5, (y - y0) / .5, (y1 - y) / .5)   # bord : retour au plafond
+        return q * sm(max(0, e))
+    vs = [(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, 0) for i in range(nx + 1) for j in range(ny + 1)]
+    vs = [(x, y, zt - .03 - depth * hq(x, y)) for x, y, _ in vs]; idx = lambda i, j: i * (ny + 1) + j
+    fs = [(idx(i, j), idx(i, j + 1), idx(i + 1, j + 1), idx(i + 1, j)) for i in range(nx) for j in range(ny)]
+    me = bpy.data.meshes.new('plafond sculpté'); me.from_pydata(vs, [], fs); me.materials.append(M['stucco']); me.materials.append(M['glow'])
+    for p in me.polygons:
+        zs = [vs[k][2] for k in p.vertices]; p.material_index = 1 if max(zs) - min(zs) > .5 * (x1 - x0) / nx else 0; p.use_smooth = True
+    o = bpy.data.objects.new('plafond sculpté', me); sc.collection.objects.link(o); return o
+
+def curtain(x0, x1, y, z0, z1, n=60):
+    """Voilage plissé (plis sinusoïdaux)."""
+    vs = []
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n; dy = .05 * math.sin(i * 1.15) + .02 * math.sin(i * 2.7)
+        vs += [(x, y + dy, z0), (x, y + dy, z1)]
+    me = bpy.data.meshes.new('voilage'); me.from_pydata(vs, [], [(2 * i, 2 * i + 2, 2 * i + 3, 2 * i + 1) for i in range(n)]); me.materials.append(M['linen'])
+    for p in me.polygons: p.use_smooth = True
+    o = bpy.data.objects.new('voilage', me); sc.collection.objects.link(o); m = o.modifiers.new('ep', 'SOLIDIFY'); m.thickness = .01; return o
+
+def ball(x, y, z, r, mat):
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=r, location=(x, y, z)); o = bpy.context.object; o.data.materials.append(mat); bpy.ops.object.shade_smooth(); return o
+
+# salon : plafond sculpté, mur de fond pierre + bois cannelé, console, canapé d'angle, tapis, table basse, écran
+sculpted_ceiling(-12.9, -1.9, -.9, 7.9, H1 - .02)
+box(-9.6, 8.44, 0, -5.4, 8.6, H1 - .4, M['stucco'], 'panneau pierre', .004)
+for x in (-8.55, -6.45): box(x - .025, 8.42, .1, x + .025, 8.45, H1 - .5, M['cove'], 'fente lumineuse', 0)
+for xa, xb in [(-13.7, -9.6), (-5.4, -1.1)]:
+    for i in range(int((xb - xa) / .09)):
+        box(xa + i * .09, 8.47, 0, xa + i * .09 + .05, 8.56, H1 - .4, M['soffit'], 'cannelure', .004)
+box(-10.6, 7.95, .12, -4.4, 8.42, .5, M['kitchen'], 'console basse', .006); box(-10.6, 7.95, .5, -4.4, 8.42, .53, M['marble'], 'dessus console', .004)
+box(-10.5, 1.0, .1, -9.3, 5.9, .42, M['fabric'], 'canapé assise', .05); box(-10.75, 1.0, .1, -10.45, 5.9, .8, M['fabric'], 'canapé dossier', .05)
+box(-10.5, 1.0, .1, -7.9, 2.3, .42, M['fabric'], 'méridienne', .05); box(-10.75, 5.9, .1, -9.3, 6.15, .62, M['fabric'], 'accoudoir', .05)
+for i in range(3): box(-10.42, 2.5 + i * 1.12, .42, -10.12, 3.5 + i * 1.12, .86, M['linen'], 'coussin dossier', .07)
+box(-10.3, 1.15, .42, -9.85, 1.6, .7, M['linen'], 'coussin', .08)
+box(-9.9, .6, 0, -3.6, 6.6, .028, M['rug'], 'tapis', .008)
+box(-7.4, 2.9, .06, -5.7, 4.5, .34, M['kitchen'], 'table basse', .01); box(-7.5, 2.8, .34, -5.6, 4.6, .37, M['marble'], 'plateau table basse', .006)
+box(-1.07, 2.1, 1.05, -1.01, 4.7, 2.5, M['frame'], 'écran', .004); box(-1.5, 1.6, .12, -1.02, 5.2, .45, M['kitchen'], 'meuble écran', .006)
+box(-11.42, .28, 0, -11.38, .32, 1.95, M['frame'], 'pied lampe', .002); box(-11.55, .15, 0, -11.25, .45, .03, M['frame'], 'socle lampe', .004)
+box(-11.4, .29, 1.93, -10.7, .31, 1.95, M['frame'], 'bras lampe', .002); ball(-10.7, .3, 1.78, .19, M['cove'])
+put('potted_plant_02', -12.9, 7.4, h=1.7); put('potted_plant_02', -2.2, 7.4, h=1.5)
+for a, x, y, z, h in [('ceramic_vase_01', -9.9, 8.18, .53, .42), ('ceramic_vase_03', -9.45, 8.2, .53, .26), ('decorative_book_set_01', -7.2, 8.15, .53, .2),
+                      ('brass_vase_02', -5.0, 8.18, .53, .34), ('ceramic_vase_03', -6.3, 3.4, .37, .3), ('wooden_bowl_01', -6.9, 4.0, .37, .09),
+                      ('decorative_book_set_01', -1.3, 2.0, .45, .16), ('ceramic_vase_01', -1.28, 4.9, .45, .38)]:
+    put(a, x, y, h=h, z=z)
+curtain(-13.75, -12.6, -1.72, .02, H1 - .06); curtain(-2.2, -1.05, -1.72, .02, H1 - .06); curtain(.65, 1.7, -1.72, .02, H1 - .06); curtain(12.5, 13.55, -1.72, .02, H1 - .06)
+# salle à manger côté cuisine : table en pierre noire, six fauteuils, suspensions
+box(9.2, -.7, .72, 12.4, .7, .78, M['marble'], 'plateau repas', .006)
+for x in (9.8, 11.8): box(x - .06, -.45, 0, x + .06, .45, .72, M['kitchen'], 'pied repas', .004)
+for i in range(3):
+    put('modern_arm_chair_01', 9.8 + i * 1.0, -1.25, h=.9, rot=0); put('modern_arm_chair_01', 9.8 + i * 1.0, 1.25, h=.9, rot=math.pi)
+for x in (5.5, 7.0, 8.5):
+    box(x - .004, 3.496, 2.25, x + .004, 3.504, H1 - .02, M['frame'], 'fil suspension', 0); ball(x, 3.5, 2.1, .16, M['cove'])
+put('wooden_bowl_01', 10.8, 0, h=.1, z=.78); put('ceramic_vase_01', 5.0, 3.5, h=.36, z=.95)
+# chambre à l'étage : lit bas, tête de lit cannelée, chevets, tapis, voilages
+ZF = Z2 + .3
+box(2.2, -5.5, ZF, 5.3, -2.9, ZF + .22, M['kitchen'], 'sommier', .01); box(2.35, -5.4, ZF + .22, 5.2, -3.0, ZF + .46, M['linen'], 'matelas', .06)
+box(2.3, -5.45, ZF + .4, 4.0, -2.95, ZF + .52, M['fabric'], 'couette', .05)
+for y in (-5.05, -3.95): box(4.45, y, ZF + .46, 5.1, y + .75, ZF + .62, M['linen'], 'oreiller', .07)
+for i in range(int(4.2 / .09)): box(5.56, -6.1 + i * .09, ZF, 5.66, -6.1 + i * .09 + .05, ZF + 1.5, M['soffit'], 'tête de lit', .004)
+for y in (-6.05, -2.75): box(4.75, y, ZF, 5.3, y + .5, ZF + .4, M['kitchen'], 'chevet', .006)
+ball(5.02, -5.8, ZF + .56, .13, M['cove']); ball(5.02, -2.5, ZF + .56, .13, M['cove'])
+box(2.1, -6.0, ZF, 5.5, -2.2, ZF + .025, M['rug'], 'tapis chambre', .008)
+curtain(-5.65, -4.4, -6.1, ZF + .02, Z3 - .36); curtain(4.4, 5.65, -6.1, ZF + .02, Z3 - .36)
+put('potted_plant_02', -4.8, 4.6, h=1.4, z=ZF)
+# escalier flottant : marches en pierre claire encastrées dans le refend de roche, ruban lumineux sous chaque marche
+NS = 24; RISE = ZF / NS
+for i in range(NS):
+    y1 = 5.4 - i * .27; z = (i + 1) * RISE
+    box(.6, y1 - .3, z - .07, 1.9, y1, z, M['stucco'], 'marche escalier', .006)
+    box(.64, y1 - .29, z - .082, 1.88, y1 - .26, z - .07, M['warm'], 'led escalier', 0)
+box(1.95, HY0, ZF, 1.99, HY1, ZF + 1.0, M['glass'], 'garde-corps trémie', 0); box(.61, HY0, ZF, .65, HY1, ZF + 1.0, M['glass'], 'garde-corps trémie', 0)
+box(.61, HY1, ZF, 1.99, HY1 + .04, ZF + 1.0, M['glass'], 'garde-corps trémie', 0)
+box(.6, 5.6, .1, .625, 5.65, H1 - .5, M['cove'], 'fente refend', 0)
+put('potted_plant_02', 1.3, 6.6, h=1.5)
+# lustre en anneaux au-dessus de la table à manger
+for r, zc, tx, ty in [(.75, 2.35, .10, .04), (.52, 2.15, -.14, .08), (.34, 2.0, .06, -.16)]:
+    bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=.02, major_segments=96, minor_segments=10, location=(10.8, 0, zc), rotation=(tx, ty, 0))
+    o = bpy.context.object; o.data.materials.append(M['cove']); bpy.ops.object.shade_smooth()
+    for k in range(3):
+        a = k * 2.094; box(10.8 + r * math.cos(a) - .003, r * math.sin(a) - .003, zc, 10.8 + r * math.cos(a) + .003, r * math.sin(a) + .003, H1 - .02, M['frame'], 'fil lustre', 0)
+box(10.65, -.15, H1 - .06, 10.95, .15, H1 - .02, M['frame'], 'rosace lustre', .004)
+# salon extérieur autour du braséro : banquette en U, coussins, lanternes
+box(1.0, -10.35, .12, 4.35, -9.7, .46, M['stucco'], 'banquette', .01); box(3.7, -9.7, .12, 4.35, -8.0, .46, M['stucco'], 'banquette', .01)
+box(1.05, -10.3, .46, 4.3, -9.75, .6, M['fabric'], 'assise banquette', .05); box(3.75, -9.75, .46, 4.3, -8.05, .6, M['fabric'], 'assise banquette', .05)
+for x in (1.3, 2.3, 3.3): box(x, -10.33, .6, x + .8, -10.12, 1.0, M['linen'], 'coussin banquette', .07)
+for x, y in [(-.2, -7.3), (4.2, -7.3), (-.2, -10.2)]:
+    box(x - .1, y - .1, .12, x + .1, y + .1, .16, M['frame'], 'lanterne', .003); box(x - .07, y - .07, .16, x + .07, y + .07, .42, M['cove'], 'lanterne', 0)
+    box(x - .1, y - .1, .42, x + .1, y + .1, .46, M['frame'], 'lanterne', .003)
+
 PLANTS = bank('plantes murales', ['fern_02', 'calathea_orbifolia_01'])
 mv = quad(0, 0, 1, 1, 0, 'mur végétal'); mv.data.clear_geometry()   # panneau vertical devant le mur arrière du salon
-mv.data.from_pydata([(-13.4, 8.5, .25), (-1.4, 8.5, .25), (-1.4, 8.5, 3.35), (-13.4, 8.5, 3.35)], [], [(3, 2, 1, 0)])
+mv.data.from_pydata([(-5.5, 5.55, Z2 + .45), (5.5, 5.55, Z2 + .45), (5.5, 5.55, Z3 - .45), (-5.5, 5.55, Z3 - .45)], [], [(3, 2, 1, 0)])   # mur végétal à l'étage, visible depuis la façade
 scatter(mv, PLANTS, 55, r0=1e4, r1=2e4, smin=.6, smax=1.3, wall=True, seed=11)
-bpy.ops.object.light_add(type='AREA', location=(-7.4, 7.2, H1 - .1)); l = bpy.context.object; l.data.shape = 'RECTANGLE'
+bpy.ops.object.light_add(type='AREA', location=(0, 4.6, Z3 - .4)); l = bpy.context.object; l.data.shape = 'RECTANGLE'
 l.data.size = 11; l.data.size_y = .25; l.data.energy = 900 * LUM; l.data.color = (1, .85, .7); l.rotation_euler = (math.radians(-40), 0, 0)
 
 # ---------------------------------------------------------------- paysage : forêt de pins, cyprès, herbe, fougères, rochers

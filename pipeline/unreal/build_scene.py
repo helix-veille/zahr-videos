@@ -165,6 +165,12 @@ def materials():
         warm=plain('warm', (0, 0, 0), .5, 0, (1, .68, .4), 5),
         spot=plain('spot', (0, 0, 0), .5, 0, (1, .8, .6), 12),
         flame=plain('flame', (0, 0, 0), 1, 0, (1, .36, .06), 7),
+        stucco=pbr('stucco', MS('plaster', 'rough_plaster_03'), 2.5, (1.1, 1.05, .98) if MS('plaster', '') else (.8, .78, .74), .9, .1),
+        fabric=pbr('fabric', 'rough_linen', .5, (.8, .74, .65)),
+        linen=pbr('linen', 'rough_linen', .6, (1.1, 1.08, 1.04)),
+        rug=pbr('rug', 'knitted_fleece', .8, (1.0, .97, .92)),
+        cove=plain('cove', (0, 0, 0), .5, 0, (1, .72, .45), 2.2),
+        glow=plain('glow', (0, 0, 0), .5, 0, (1, .72, .45), .55),
         glass=clear('glass', (.02, .025, .025), .06, .75),
         water=clear('water', (.01, .09, .09), .55, .95, .03),
     )
@@ -278,6 +284,11 @@ def vegetation():
         a, r = random.uniform(0, 6.283), random.uniform(19, 125); x, y = r * math.cos(a), r * math.sin(a)
         if (y < 13 and abs(x) < 26) or (y < -4 and abs(x) < 60): continue
         s = random.uniform(.8, 1.5); by.setdefault(random.choice(firs), []).append(T(x, y, -.2, random.uniform(0, 360), (s, s, s)))
+    front = [n for n in MESH if n.startswith(('pine_tree', 'fir_tree'))]   # forêt en fond de vue, face à la villa (derrière les caméras extérieures)
+    for i in range(260 if front else 0):
+        x, y = random.uniform(-150, 150), random.uniform(-150, -64); n = random.choice(front); bb = MESH[n].get_bounding_box()
+        s = random.uniform(22, 34) * 100 / max(100.0, bb.max.z - bb.min.z) if n.startswith('pine') else random.uniform(.9, 1.6)
+        by.setdefault(n, []).append(T(x, y, -.2, random.uniform(0, 360), (s, s, s)))
     for n in ('namaqualand_boulder_02_0', 'boulder_01_0'):
         if n not in MESH: continue
         bb = MESH[n].get_bounding_box(); h = max(1.0, bb.max.z - bb.min.z)

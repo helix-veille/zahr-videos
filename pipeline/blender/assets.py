@@ -5,12 +5,14 @@ UA = {'User-Agent': 'zahr-pipeline/1.0'}
 def op(u): return urllib.request.urlopen(urllib.request.Request(u, headers=UA))
 D = sys.argv[1] if len(sys.argv) > 1 else '/tmp/zahr-work/ph'
 TEX = ['dark_rock', 'rock_face_03', 'wood_floor', 'wood_planks', 'marble_01', 'rough_plaster_03', 'concrete_floor_02',
-       'leafy_grass', 'forest_ground_04', 'gravel_ground_01', 'large_grey_tiles', 'pine_bark', 'black_painted_planks']
+       'leafy_grass', 'forest_ground_04', 'gravel_ground_01', 'large_grey_tiles', 'pine_bark', 'black_painted_planks',
+       'wool_boucle', 'rough_linen', 'knitted_fleece']
 HDR = ['fouriesburg_mountain_cloudy', 'dikhololo_sunset', 'kloofendal_48d_partly_cloudy_puresky']
 MOD = ['pine_tree_01', 'fir_tree_01', 'fern_02', 'grass_medium_01', 'grass_medium_02', 'grass_bermuda_01', 'shrub_01', 'shrub_02',
        'shrub_04', 'rock_moss_set_01', 'rock_moss_set_02', 'namaqualand_boulder_02', 'boulder_01', 'pachira_aquatica_01', 'potted_plant_02',
        'calathea_orbifolia_01', 'jacaranda_tree', 'island_tree_01', 'modern_arm_chair_01', 'mid_century_lounge_chair',
-       'modern_coffee_table_01', 'sofa_03', 'bar_chair_round_01', 'modern_ceiling_lamp_01', 'stone_fire_pit', 'planter_box_01', 'moss_01']
+       'modern_coffee_table_01', 'sofa_03', 'bar_chair_round_01', 'modern_ceiling_lamp_01', 'stone_fire_pit', 'planter_box_01', 'moss_01',
+       'ceramic_vase_01', 'ceramic_vase_03', 'brass_vase_02', 'decorative_book_set_01', 'wooden_bowl_01']
 def get(url, path):
     if os.path.exists(path) and os.path.getsize(path) > 0: return
     os.makedirs(os.path.dirname(path), exist_ok=True)

@@ -46,3 +46,7 @@ Ressources téléchargées par `pipeline/blender/assets.py` ; non versionnées (
 |---|---|---|
 | Poly Haven (polyhaven.com) | Textures PBR (rough_plaster_03, dark_rock, wood_planks, wood_floor, marble_01, leafy_grass, large_grey_tiles…), ciels HDRI, modèles (pine_tree_01, fir_tree_01, grass_medium_01/02, grass_bermuda_01, fern_02, rock_moss_set_01/02, boulder_01, namaqualand_boulder_02, shrub_02, sofa_03, modern_arm_chair_01, mid_century_lounge_chair, modern_coffee_table_01, bar_chair_round_01, stone_fire_pit, potted_plant_02, pachira_aquatica_01…) | CC0 |
 | Fab / Quixel Megaplants (dans la bibliothèque Fab, pas encore utilisés dans la vidéo) | Himalayan Cedar, Baltic Pine, Aleppo Pine, Norway Spruce, Japanese Cypress, Bracken Fern, Bilberry, Common Heather, Wood Anemone, Small Balsam | Licence standard Fab (usage commercial autorisé ; exception à la règle CC0/CC-BY acceptée pour ce projet) |
+## Villa Unreal — ajouts du 13/12/2026
+- Poly Haven (CC0) : textures `wool_boucle`, `rough_linen`, `knitted_fleece` ; modèles `ceramic_vase_01`, `ceramic_vase_03`, `brass_vase_02`, `wooden_bowl_01`.
+- Quixel Megascans via Fab (licence standard Fab, acceptée pour ce projet) — surfaces 8K : Black Marble Tiles, Slate Rock, Gray Plaster, Clean Wood Planks, Forest Floor.
+- Voix off : synthèse vocale Gemini (compte ZAHR). Aucune musique dans la vidéo versionnée.
