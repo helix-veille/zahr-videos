@@ -23,6 +23,17 @@ démonstration portent « données d'exemple »). Jamais de clé dans un fichier
 6. `git add videos/J pipeline/usage.json && git commit && git push` sur la branche de travail.
 7. Programmer chaque vidéo dans Metricool (voir plus bas), puis vérifier avec `getScheduledPosts`.
 
+## Villas en Unreal Engine (décision de Redha, 13/12) — remplace le format « villa » Three.js
+Les vidéos 3D immobilières doivent avoir la qualité de `videos/zahr-villa-unreal.mp4` (Unreal Engine 5, Lumen, Megascans,
+rendu sur la RTX 4070 de Redha). Ce rendu ne peut se faire que sur son PC (`pipeline/unreal/LISEZMOI.md`), pas sur le serveur cloud.
+- Le PC dépose chaque vidéo prête dans `videos/unreal/AAAA-MM-JJ-sujet.mp4` avec un `AAAA-MM-JJ-sujet.json` à côté
+  (`title`, `caption`, `hashtags`, `posted:false`).
+- La nuit : s'il existe une vidéo Unreal avec `posted:false`, elle prend le créneau « projet immobilier » (on ne rend
+  **plus** de villa Three.js), puis on passe `posted:true` et on committe. S'il n'y en a pas, on fait 4 vidéos téléphone
+  (moteur `3d`) et on le signale dans le compte rendu.
+- Média Metricool : utiliser l'URL par commit (`raw.githubusercontent.com/helix-veille/zahr-videos/<sha>/…`), l'URL par
+  branche peut rester en cache 404 quelques minutes après le push.
+
 ## Faits ZAHR (source : zahr.fr, décembre 2026)
 
 - Redha, agence web dans le Var : Toulon, Hyères, La Crau, Brignoles, Puget-Ville. Un seul interlocuteur, du premier message
