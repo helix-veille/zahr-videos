@@ -7,11 +7,10 @@ Règles : dans une même journée, jamais deux fois le même format ni la même 
 import json, os, random, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LOG = os.path.join(ROOT, 'videos', 'formats-log.json')
-FORMATS = {
-  'typo':  {'engine': 'motion', 'variants': ['chrome', 'gloss', 'satin']},           # typographie 3D géante sur sol miroir
-  'glass': {'engine': 'motion', 'variants': ['orbite']},                              # interfaces en verre autour d'un noyau lumineux
-  'iso':   {'engine': 'motion', 'variants': ['boutique', 'restaurant', 'garage', 'salon', 'cabinet', 'agence']},  # diorama isométrique
-  'phone': {'engine': '3d',     'variants': ['table']},                               # téléphone sur table (ancien modèle, rare)
+FORMATS = {   # règle de Redha (13/12) : aucun objet 3D inventé, seul le logo ZAHR en pétales
+  'typo':  {'engine': 'motion', 'variants': ['chrome', 'gloss', 'satin']},  # typographie 3D géante sur sol miroir
+  'glass': {'engine': 'motion', 'variants': ['orbite']},                     # interfaces en verre autour du logo en pétales
+  'petal': {'engine': 'motion', 'variants': ['eclat']},                      # le logo géant, chaque pétale porte un message
 }
 PALETTES = ['nuit', 'ambre', 'magenta', 'citron', 'emeraude', 'sauge', 'sable', 'ocean', 'lilas']
 
@@ -29,7 +28,6 @@ def pick(day, n):
     for k in range(n):
         cands = [f for f in FORMATS if f not in fmts]
         fresh = [f for f in cands if f not in last_day] or cands
-        if k < 3: fresh = [f for f in fresh if f != 'phone'] or fresh   # l'ancien modèle passe en dernier
         fresh.sort(key=lambda f: (last_use.get(f, -1), rng.random()))
         f = fresh[0]
         combos = [(p, v) for p in PALETTES for v in FORMATS[f]['variants'] if p not in pals and (f, p, v) not in used]

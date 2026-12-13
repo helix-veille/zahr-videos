@@ -1,6 +1,6 @@
 # Production de nuit — 4 TikTok ZAHR en 3D
 
-Demande de Redha (12/12/2026) : uniquement des vidéos **3D + motion design** dans l'esprit de sa référence (téléphone 3D sur
+Demande de Redha (12/12/2026, mise à jour le 13/12 : plus de téléphone ni d'objets, voir « Modèles motion ») : uniquement des vidéos **3D + motion design** dans l'esprit de sa référence (téléphone 3D sur
 table en bois, faible profondeur de champ, caméra rasante, traînée néon, cartes qui sortent de l'écran, logo dessiné au
 néon), avec une **accroche dès la première image**, pour **vendre** les offres ZAHR. Sujets : tout l'univers ZAHR, pas
 seulement les sites. Moteur : `pipeline/3d/scene.js` (Three.js), lancé par `make_video.js` quand `"engine":"3d"`.
@@ -31,22 +31,23 @@ rendu sur la RTX 4070 de Redha). Ce rendu ne peut se faire que sur son PC (`pipe
 - Le PC dépose chaque vidéo prête dans `videos/unreal/AAAA-MM-JJ-sujet.mp4` avec un `AAAA-MM-JJ-sujet.json` à côté
   (`title`, `caption`, `hashtags`, `posted:false`).
 - La nuit : s'il existe une vidéo Unreal avec `posted:false`, elle prend le créneau « projet immobilier » (on ne rend
-  **plus** de villa Three.js), puis on passe `posted:true` et on committe. S'il n'y en a pas, on fait 4 vidéos téléphone
+  **plus** de villa Three.js), puis on passe `posted:true` et on committe. S'il n'y en a pas, on fait 4 vidéos motion
   (moteur `3d`) et on le signale dans le compte rendu.
 - Média Metricool : utiliser l'URL par commit (`raw.githubusercontent.com/helix-veille/zahr-videos/<sha>/…`), l'URL par
   branche peut rester en cache 404 quelques minutes après le push.
 
 ## Modèles motion (`"engine":"motion"`, scène `3d/motion.html`) — décision du 13/12
-Inspirés de ce qui marche en motion design 3D publicitaire : typographie 3D géante, interfaces en verre, dioramas isométriques.
+Inspirés de ce qui marche en motion design 3D publicitaire : typographie 3D géante, interfaces en verre, logo ZAHR en pétales.
 Le style tiré par `pick_style.py` se recopie tel quel :
 `{"engine":"motion","format":"<format>","style":{"palette":"<palette>","seed":<seed>,"variant":"<variant>"}, …}`.
 - `typo` : un mot géant en 3D par plan, posé sur un sol miroir ; les lettres arrivent (chute, bascule, profondeur,
   éclatement, montée) et la caméra traverse jusqu'au mot suivant. Idéal pour les accroches, les prix, les délais.
-- `glass` : panneaux d'interface en verre en orbite autour d'un noyau lumineux avec le logo ZAHR ; la caméra vole de
-  panneau en panneau. Idéal pour ZAHR Pilote, les automatisations, les tableaux de bord.
-- `iso` : diorama isométrique d'un commerce (`variant` : boutique, restaurant, garage, salon, cabinet, agence) ; les
-  interfaces et notifications sortent du bâtiment. Idéal pour parler à un métier précis (choisir le sujet selon la variante).
-- `phone` (`"engine":"3d"`) : l'ancien téléphone sur table ; le tirage ne le propose qu'en dernier.
+- `glass` : panneaux d'interface en verre en orbite autour du logo ZAHR ; la caméra vole de
+  panneau en panneau (le logo en pétales tourne au centre). Idéal pour ZAHR Pilote, les automatisations, les tableaux de bord.
+- `petal` : le logo ZAHR géant ; à chaque plan un pétale se détache et porte le message (mot 3D, interface,
+  pastilles). Idéal pour la marque, les offres, la méthode.
+**Règle de Redha (13/12) : aucun objet 3D inventé (bâtiment, voiture, téléphone, sphère…) ; le seul objet est le logo
+ZAHR en pétales.** Le diorama `iso` et le téléphone (`"engine":"3d"`) ne sont plus utilisés.
 Palettes : sombres (nuit, ambre, magenta, citron, emeraude) et claires (sauge, sable, ocean, lilas) — textes et
 interfaces s'adaptent seuls.
 
@@ -55,7 +56,7 @@ Script : 6 à 8 plans de 3,5 à 4,5 s (30 à 40 s avec la fin), champs par plan 
 - `cap` : sous-titre motion design ; `say` : phrase lue (voix rare, mêmes quotas qu'avant).
 - au plus un des trois : `panel` (interface `{app,title,sub,kpis,rows,example}`), `cards` (1 à 2 pastilles
   `{title,sub}`), `steps` (3 à 4 étapes `[titre, détail]`).
-- `hook`, `endSay`, `cta`, `title`, `caption`, `hashtags` comme pour les autres formats. Exemple : `videos/motion-test/iso-garage.json`.
+- `hook`, `endSay`, `cta`, `title`, `caption`, `hashtags` comme pour les autres formats. Exemple de plans : `videos/motion-test/iso-garage.json` (diorama retiré depuis, mêmes champs).
 
 ## Faits ZAHR (source : zahr.fr, décembre 2026)
 

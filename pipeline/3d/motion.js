@@ -291,11 +291,7 @@ F.glass = (() => {
   const R = 6.5;
   return {
     build() {
-      const orb = new THREE.Mesh(new THREE.SphereGeometry(1.1, 64, 32), new THREE.MeshPhysicalMaterial({ color: C('acc'), emissive: C('acc'), emissiveIntensity: PAL.dark ? 1.6 : .6, roughness: .2, clearcoat: 1 }));
-      core.add(orb); core.userData.orb = orb;
-      for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(1.7 + i * .45, .025, 12, 160), new THREE.MeshPhysicalMaterial({ color: i % 2 ? C('acc2') : C('mat'), metalness: 1, roughness: .2, emissive: i % 2 ? C('acc2') : new THREE.Color(0), emissiveIntensity: .6 }));
-        t.rotation.set(rnd() * 3, rnd() * 3, 0); core.add(t); }
-      const lg = logo3D(1.1); lg.position.z = 1.15; core.add(lg);
+      const lg = logo3D(3.0); core.add(lg); core.userData.lg = lg;
       scene.add(dust(900, 70, C('acc'), .12));
       const n = BEATS.length;
       BEATS.forEach((b, i) => { const an = i / n * Math.PI * 2 + .3, y = Math.sin(i * 1.7) * 1.3;
@@ -313,8 +309,8 @@ F.glass = (() => {
       buildEnd();
     },
     show(b) { core.visible = true; },
-    anim(b, k, tt, t) { core.rotation.y = t * .25; core.children.forEach((c, i) => { if (c.geometry && c.geometry.type === 'TorusGeometry') { c.rotation.x += .0; c.rotation.z = t * (.3 + i * .1); } });
-      core.userData.orb.scale.setScalar(1 + Math.sin(t * 3) * .03);
+    anim(b, k, tt, t) { core.rotation.y = t * .35;
+      core.userData.lg.children.forEach((p, j) => { p.position.z = Math.sin(t * 1.3 + j * 1.6) * .12; p.rotation.z = Math.sin(t * .7 + j) * .05; });
       cards.forEach((c, i) => { const on = i === b.i, fl = Math.sin(t * .9 + i) * .08; c.g.position.y += 0; c.g.children[0].position.y = fl; c.p.position.y = fl;
         c.edge.material.opacity = on ? .25 + .3 * ss(0, .3, k) : .12;
         if (on) { updPanel(c.p, b.panel || { title: b.word ? b.word.replace(/[*|]/g, ' ') : '', sub: b.cap ? b.cap.replace(/\|/g, ' ') : '' }, tt - .2); animLetters(c.word, b.intro === 'depth' ? 'flip' : b.intro, (tt - (b.i ? 0 : HOOK_END - .2)) / 1.4, i); }
@@ -401,6 +397,43 @@ F.iso = (() => {
     endBase() { return V(0, 8.6, -1.2); },
     endHide() { panel.visible = false; word.visible = false; chips.forEach(m => m.visible = false); },
     endCam(k) { const z = lerp(6.5, 5.2, eio(k)); ortho.left = -z * W / H; ortho.right = z * W / H; ortho.top = z; ortho.bottom = -z; ortho.updateProjectionMatrix(); },
+  };
+})();
+
+// =====================================================================================
+// FORMAT 4 : « pétales » — le logo ZAHR géant est le seul objet ; la caméra visite chaque pétale, qui se détache
+// et porte le message du plan (mot 3D, interface, pastilles)
+// =====================================================================================
+F.petal = (() => {
+  let L, centers = [], items = [];
+  return {
+    build() {
+      L = logo3D(9); scene.add(L); L.updateMatrixWorld(true);
+      centers = L.children.map(p => { const bb = new THREE.Box3().setFromObject(p); return bb.getCenter(new THREE.Vector3()); });
+      L.children.forEach((p, j) => p.children[0].material = j === 0 ? HL_MAT : LETTER_MAT);
+      scene.add(dust(700, 70, C('acc'), .12));
+      BEATS.forEach((b, i) => { const j = (i + (STY.seed || 0)) % 4, c = centers[j], dir = c.clone().setZ(0).normalize();
+        const g = new THREE.Group(); g.position.copy(c).add(V(3.3, 0, 3.2)); scene.add(g);
+        const word = text3D(b.word || '', .62); word.group.position.set(0, b.panel || b.steps || b.cards ? 1.75 : .2, 0); if (word.width > 5.4) word.group.scale.setScalar(5.4 / word.width); g.add(word.group);
+        let panel = null; if (b.panel) { panel = panelMesh(4.6, false); panel.position.set(0, -.75, 0); g.add(panel); }
+        const chips = []; (b.cards || []).concat(b.steps || []).forEach((cc, n, a) => { const m = chipMesh(cc, 2.6); m.position.set(0, .85 - n * .85 - (a.length > 2 ? 0 : .3), 0); g.add(m); chips.push(m); });
+        items.push({ g, word, panel, chips, j, dir }); });
+      buildEnd();
+    },
+    show(b) { items.forEach((it, i) => it.g.visible = i === b.i); L.visible = true; },
+    anim(b, k, tt, t) { const it = items[b.i];
+      L.rotation.z = Math.sin(t * .2) * .05;
+      L.children.forEach((p, j) => { const on = j === it.j, a = on ? back(clamp(tt / .9)) * (1 - ss(.85, 1, k) * .6) : 0;
+        p.position.copy(items.find(x => x.j === j)?.dir || V(0, 0, 0)).multiplyScalar(a * 1.1); p.position.z = a * 1.2;
+        p.rotation.set(0, 0, on ? Math.sin(t * 1.1) * .04 : 0); });
+      animLetters(it.word, b.intro, (tt - (b.i ? .2 : HOOK_END - .1)) / 1.4, b.i);
+      if (it.panel) { const a = back(clamp((k - .15) / .3)); it.panel.scale.setScalar(Math.max(.001, a)); updPanel(it.panel, b.panel, tt - .4); }
+      it.chips.forEach((m, n) => { const a = back(clamp((k - .3 - n * .1) / .25)); m.scale.setScalar(Math.max(.001, a)); m.visible = a > .01; });
+      accLight.position.copy(centers[it.j]).add(V(0, 0, 4)); },
+    cam(b, u) { const it = items[b.i], c = centers[it.j], tgt = c.clone().add(V(2.1, .35, 1.8));
+      return { p: tgt.clone().add(V(lerp(-1.4, .4, u), lerp(.9, .2, u), lerp(12.2, 10.6, u))), a: tgt, f: 36 }; },
+    endBase() { return V(0, 0, 0); },
+    endHide() { L.visible = false; items.forEach(it => it.g.visible = false); },
   };
 })();
 
