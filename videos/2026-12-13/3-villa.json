@@ -1,0 +1,19 @@
+{"engine":"villa","id":"2026-12-13-3-villa","seed":11,"name":"Villa Mistral","place":"Hyères · Var","palette":2,
+ "hook":"Visitez-la|avant les *travaux.",
+ "beats":[
+  {"shot":"top","dur":3.6,"say":"Visitez-la avant les travaux."},
+  {"shot":"roofOff","dur":4.2,"kicker":"01 · Plan meublé","title":"tout est|déjà placé","sub":"Rez-de-chaussée · éch. 1:100"},
+  {"shot":"axo","dur":4.2,"kicker":"02 · Ensoleillement","title":"le soleil,|heure par heure","sub":"Étude d'ombres"},
+  {"shot":"detail","dur":3.4,"kicker":"03 · Structure","title":"{cant} m|en porte-à-faux","sub":"Maquette blanche"},
+  {"shot":"reveal","dur":5.0,"say":"La maquette devient réelle.","kicker":"Puis","title":"la maquette|devient réelle","sub":"Basalte · Bois · Verre"},
+  {"shot":"arrival","dur":4.2,"kicker":"04 · Arrivée","title":"l'allée","sub":"Oliviers · Gravier"},
+  {"shot":"garage","dur":3.6,"kicker":"05 · Garage vitré","title":"côté cour","sub":"Deux places"},
+  {"shot":"living","dur":3.8,"kicker":"06 · Séjour","title":"{L} m|de baie","sub":"Ouverte sur la terrasse"},
+  {"shot":"suite","dur":3.4,"kicker":"07 · Suite","title":"vue|sur les îles","sub":"À l'étage"},
+  {"shot":"pool","dur":4.2,"say":"Jusqu'au reflet dans l'eau.","kicker":"08 · Piscine","title":"{pool} m|de reflet","sub":"Bassin à débordement"},
+  {"shot":"end","dur":5.0,"say":"ZAHR donne vie à vos projets.","title":"On donne vie|à vos *projets *immobiliers."}
+ ],
+ "cta":"zahr.fr",
+ "title":"Visitez-la avant les travaux",
+ "caption":"Une villa à Hyères, du plan blanc à l'heure bleue : plan meublé, étude d'ombres, puis la maquette devient réelle. Promoteurs, architectes, agences : faites visiter vos projets avant le premier coup de pelle. 👉 zahr.fr",
+ "hashtags":["#immobilier","#architecture","#villa","#3d","#promoteurimmobilier","#hyeres","#zahr"]}

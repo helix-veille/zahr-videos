@@ -1,0 +1,15 @@
+{"engine":"3d","id":"2026-12-13-1-rappels","hook":"Vos clients oublient|leurs *rendez-vous ?",
+ "beats":[
+  {"shot":"intro","dur":3.4,"say":"Vos clients oublient leurs rendez-vous ?","screen":{"app":"Agenda","title":"Demain","sub":"3 rendez-vous","rows":[["Mme Martin","Soin visage","10 h"],["M. Durand","Révision","14 h"],["Mme Leroy","Bilan","16 h 30"]],"example":true}},
+  {"shot":"skim","dur":3.8,"cap":"Un rendez-vous|pris en ligne","screen":{"app":"Agenda","title":"Nouveau rendez-vous","sub":"Réservé depuis le site","rows":[["M. Durand","Demain","14 h"],["Confirmation","Envoyée",""]],"example":true}},
+  {"shot":"cards","dur":4.0,"cap":"La veille,|automatiquement","screen":{"app":"Rappels","title":"Ce soir 18 h","rows":[["Rappel","M. Durand"],["Rappel","Mme Leroy"]]},"cards":[{"title":"Rappel envoyé","sub":"RDV demain · 14 h"},{"title":"Lien pour décaler","sub":"En un geste"}]},
+  {"shot":"flow","dur":4.6,"cap":"Sans y penser","steps":[["RDV pris","en ligne"],["Rappel","la veille"],["Client présent","à l'heure"],["Avis Google","demandé"]]},
+  {"shot":"screen","dur":3.8,"cap":"Chaque rappel|tracé","screen":{"app":"Rappels","title":"Cette semaine","sub":"Envoyés automatiquement","kpis":[["Rappels","12"],["Décalés","2"]],"rows":[["Lundi","4 rappels"],["Mardi","3 rappels"],["Mercredi","5 rappels"]],"example":true}},
+  {"shot":"cards","dur":3.8,"cap":"Au bon|moment","screen":{"app":"Avis","title":"Après la visite","rows":[["Message","Envoyé"],["Lien Google","Inclus"]]},"cards":[{"title":"Avis demandé","sub":"Le soir même"},{"title":"Merci !","sub":"Message personnalisé"}]},
+  {"shot":"plan","dur":4.2,"cap":"L'observatoire|des automatisations"},
+  {"shot":"skim","dur":3.8,"cap":"Sur mesure","screen":{"app":"ZAHR","title":"Automatisations","sub":"Pensées pour votre métier","rows":[["Rappels clients","la veille"],["Devis et relances","pré-remplis"],["Sur mesure","2 000 à 2 500 €"],["Puis","100 €/an"]]}}
+ ],
+ "endSay":"Plus jamais. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Vos clients oublient leurs rendez-vous ?",
+ "caption":"Un rappel automatique la veille, un lien pour décaler, puis l'avis Google demandé au bon moment. Des automatisations sur mesure, pensées pour votre métier. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#automatisation","#rendezvous","#petiteentreprise","#avisgoogle","#zahr","#var","#entrepreneur"]}

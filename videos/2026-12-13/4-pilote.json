@@ -1,0 +1,15 @@
+{"engine":"3d","id":"2026-12-13-4-pilote","hook":"Vos factures,|dans un *tiroir ?",
+ "beats":[
+  {"shot":"intro","dur":3.4,"say":"Vos factures, dans un tiroir ?","screen":{"app":"ZAHR Pilote","title":"Aujourd'hui","sub":"Tout au même endroit","kpis":[["Devis","4"],["Factures","7"]],"example":true}},
+  {"shot":"skim","dur":3.8,"cap":"Un devis|en deux minutes","screen":{"app":"ZAHR Pilote","title":"Nouveau devis","sub":"Pré-rempli","rows":[["Client","Boulangerie Rivière"],["Prestation","Site Signature"],["Total","1 690 €"]],"example":true}},
+  {"shot":"cards","dur":4.0,"cap":"Envoyé,|suivi","screen":{"app":"ZAHR Pilote","title":"Devis D-021","rows":[["Statut","Envoyé"],["Ouvert","Oui"]]},"cards":[{"title":"Devis envoyé","sub":"D-021"},{"title":"Devis accepté","sub":"Facture créée"}]},
+  {"shot":"flow","dur":4.6,"cap":"Du devis|au paiement","steps":[["Devis","envoyé"],["Facture","créée"],["Relance","automatique"],["Paiement","rapproché"]]},
+  {"shot":"screen","dur":3.8,"cap":"Banque|et trésorerie","screen":{"app":"ZAHR Pilote","title":"Trésorerie","sub":"Ce mois-ci","kpis":[["Encaissé","8 340 €"],["À venir","2 890 €"]],"rows":[["F-031","Payée","1 200 €"],["F-032","En attente","1 690 €"]],"example":true}},
+  {"shot":"cards","dur":4.0,"cap":"Les échéances,|sans surprise","screen":{"app":"ZAHR Pilote","title":"Échéances","rows":[["TVA","Préparée"],["URSSAF","Rappel J-7"]]},"cards":[{"title":"TVA","sub":"Préparée"},{"title":"URSSAF","sub":"Rappel avant l'échéance"}]},
+  {"shot":"skim","dur":3.8,"cap":"Chaque projet|suivi","screen":{"app":"ZAHR Pilote","title":"Projets","rows":[["Site Rivière","Maquette","60 %"],["Logo Atelier B.","Validé","100 %"],["Rappels Cabinet","En cours","30 %"]],"example":true}},
+  {"shot":"plan","dur":4.2,"cap":"Le bureau|de la maison ZAHR"}
+ ],
+ "endSay":"ZAHR Pilote range tout.","cta":"Devis gratuit ↗",
+ "title":"Vos factures, dans un tiroir ?",
+ "caption":"Devis, factures, relances, trésorerie, TVA et URSSAF : ZAHR Pilote met toute la gestion au même endroit, et chaque projet est suivi. Écrans de démonstration. 👉 zahr.fr",
+ "hashtags":["#gestion","#facturation","#autoentrepreneur","#tresorerie","#zahr","#var","#entrepreneur"]}
