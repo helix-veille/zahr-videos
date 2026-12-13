@@ -14,10 +14,12 @@ démonstration portent « données d'exemple »). Jamais de clé dans un fichier
 
 1. `git pull`. Si Metricool a déjà 4 posts TikTok le jour J, ne rien refaire.
 2. Lire les scripts des 6 derniers jours (`videos/*/`) : ne pas répéter une accroche, un angle ou un enchaînement de plans.
-3. Écrire 4 scripts `videos/J/N-sujet.json` (N = 1..4 → 10 h, 13 h, 17 h, 20 h), 4 angles **différents**.
-   **Chaque nuit, une des 4 est une vidéo « projet immobilier » `"engine":"villa"`** (créneau qui change d'un jour à
-   l'autre), avec une `seed` jamais utilisée : chaque seed génère une autre villa (longueur, porte-à-faux, matériaux
-   travertin / béton / basalte, végétation, nom). Les 3 autres : moteur téléphone `"engine":"3d"` en format long.
+3. Écrire les scripts `videos/J/N-sujet.json` (N = 1..4 → 10 h, 13 h, 17 h, 20 h), 4 angles **différents**.
+   Le créneau « projet immobilier » est pris par une vidéo Unreal en attente (voir plus bas). Pour **chaque autre vidéo**,
+   tirer son modèle visuel : `python3 pipeline/pick_style.py J <nombre>` → une ligne JSON par vidéo (`format`, `engine`,
+   `palette`, `variant`, `seed`), notée dans `videos/formats-log.json`. **Règle de Redha (13/12) : jamais deux fois le
+   même modèle ni la même vidéo** — ne jamais réécrire le journal à la main, ne jamais reprendre une accroche.
+   Puis `python3 pipeline/pick_style.py --check videos/J/N-sujet.json` pour chaque script (refuse une accroche déjà vue).
 4. `bash pipeline/nightly.sh J` (installe Earshot et three.js si besoin, capture zahr.fr, rend les vidéos).
 5. Vérifier 4 images par vidéo (`ffmpeg -ss T -i v.mp4 -frames:v 1`) : accroche lisible, pas de halo blanc, textes non coupés.
 6. `git add videos/J pipeline/usage.json && git commit && git push` sur la branche de travail.
@@ -33,6 +35,27 @@ rendu sur la RTX 4070 de Redha). Ce rendu ne peut se faire que sur son PC (`pipe
   (moteur `3d`) et on le signale dans le compte rendu.
 - Média Metricool : utiliser l'URL par commit (`raw.githubusercontent.com/helix-veille/zahr-videos/<sha>/…`), l'URL par
   branche peut rester en cache 404 quelques minutes après le push.
+
+## Modèles motion (`"engine":"motion"`, scène `3d/motion.html`) — décision du 13/12
+Inspirés de ce qui marche en motion design 3D publicitaire : typographie 3D géante, interfaces en verre, dioramas isométriques.
+Le style tiré par `pick_style.py` se recopie tel quel :
+`{"engine":"motion","format":"<format>","style":{"palette":"<palette>","seed":<seed>,"variant":"<variant>"}, …}`.
+- `typo` : un mot géant en 3D par plan, posé sur un sol miroir ; les lettres arrivent (chute, bascule, profondeur,
+  éclatement, montée) et la caméra traverse jusqu'au mot suivant. Idéal pour les accroches, les prix, les délais.
+- `glass` : panneaux d'interface en verre en orbite autour d'un noyau lumineux avec le logo ZAHR ; la caméra vole de
+  panneau en panneau. Idéal pour ZAHR Pilote, les automatisations, les tableaux de bord.
+- `iso` : diorama isométrique d'un commerce (`variant` : boutique, restaurant, garage, salon, cabinet, agence) ; les
+  interfaces et notifications sortent du bâtiment. Idéal pour parler à un métier précis (choisir le sujet selon la variante).
+- `phone` (`"engine":"3d"`) : l'ancien téléphone sur table ; le tirage ne le propose qu'en dernier.
+Palettes : sombres (nuit, ambre, magenta, citron, emeraude) et claires (sauge, sable, ocean, lilas) — textes et
+interfaces s'adaptent seuls.
+
+Script : 6 à 8 plans de 3,5 à 4,5 s (30 à 40 s avec la fin), champs par plan :
+- `word` (obligatoire) : 1 à 3 mots affichés en 3D (`|` = retour à la ligne, `*mot` = couleur d'accent). Court : ≤ 14 lettres par ligne.
+- `cap` : sous-titre motion design ; `say` : phrase lue (voix rare, mêmes quotas qu'avant).
+- au plus un des trois : `panel` (interface `{app,title,sub,kpis,rows,example}`), `cards` (1 à 2 pastilles
+  `{title,sub}`), `steps` (3 à 4 étapes `[titre, détail]`).
+- `hook`, `endSay`, `cta`, `title`, `caption`, `hashtags` comme pour les autres formats. Exemple : `videos/motion-test/iso-garage.json`.
 
 ## Faits ZAHR (source : zahr.fr, décembre 2026)
 

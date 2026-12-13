@@ -6,7 +6,7 @@ const fs=require('fs'),path=require('path'),{execFileSync}=require('child_proces
 const {chromium}=require('playwright');
 const [specPath,work,outMp4]=process.argv.slice(2);
 const spec=JSON.parse(fs.readFileSync(specPath,'utf8'));
-const ROOT=__dirname;const VOICE_ID='IKne3meq5aSn9XLyUdCD';const IS3D=['3d','immo','villa'].includes(spec.engine);const PAGE3D={immo:'immo.html',villa:'villa.html'}[spec.engine]||'scene.html';const VILLA=spec.engine==='villa';
+const ROOT=__dirname;const VOICE_ID='IKne3meq5aSn9XLyUdCD';const IS3D=['3d','immo','villa','motion'].includes(spec.engine);const PAGE3D={immo:'immo.html',villa:'villa.html',motion:'motion.html'}[spec.engine]||'scene.html';const VILLA=spec.engine==='villa';
 // voix découpée par plan : chaque plan porte sa phrase (« say ») ; le texte complet est leur suite
 if(!VILLA&&!spec.voice&&spec.beats&&spec.beats.some(b=>b.say))spec.voice=spec.beats.map(b=>b.say||'').filter(Boolean).join(' ');const VOICE_DELAY=IS3D?.15:.35;
 const SFX={whoosh:'whoosh/fast',pop:'pop/soft',click:'click/mouse',success:'success/rise',impact:'boom/deep',braam:'braam/swell',riser:'rise/air'};

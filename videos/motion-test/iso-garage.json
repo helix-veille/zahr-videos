@@ -1,0 +1,14 @@
+{"engine":"motion","format":"iso","style":{"palette":"nuit","seed":4,"variant":"garage"},
+ "id":"motion-test-iso-garage","hook":"Votre garage est *complet|toute la semaine ?",
+ "beats":[
+  {"dur":3.6,"word":"*Complet ?","say":"Votre garage est complet toute la semaine ?"},
+  {"dur":4.4,"word":"Réservé *en ligne","cap":"Le client réserve|depuis votre site","panel":{"app":"Réservations","title":"Nouveau créneau","sub":"Réservé depuis le site","rows":[["Vidange","Mardi","9 h"],["Pneus","Mardi","14 h"],["Révision","Mercredi","10 h"]],"example":true}},
+  {"dur":4.0,"word":"Rappel *la veille","cap":"Rappel envoyé|automatiquement","cards":[{"title":"Rappel envoyé","sub":"RDV demain · 9 h"},{"title":"Lien pour décaler","sub":"En un geste"}]},
+  {"dur":4.4,"word":"*Avis Google","cap":"L'avis demandé|au bon moment","steps":[["RDV pris","en ligne"],["Rappel","la veille"],["Avis","demandé"]]},
+  {"dur":4.2,"word":"*ZAHR Pilote","cap":"Tout suivi|au même endroit","panel":{"app":"ZAHR Pilote","title":"Cette semaine","kpis":[["Rendez-vous","18"],["Avis","6"]],"rows":[["Devis envoyés","4"],["Factures","3 payées"]],"example":true}},
+  {"dur":3.8,"word":"Dès *1 200 €","cap":"Site + réservation|en une semaine"}
+ ],
+ "endSay":"Votre garage, en ligne. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Votre garage est complet toute la semaine ?",
+ "caption":"Réservation en ligne, rappel automatique la veille, avis Google demandé au bon moment, et tout suivi dans ZAHR Pilote. Un site pour votre garage, en ligne en une semaine. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#garage","#automobile","#siteinternet","#reservationenligne","#zahr","#var","#artisan"]}
