@@ -26,7 +26,7 @@ def pick(day, n):
     rng = random.Random(day)
     out, fmts, pals = [], set(), set()
     for k in range(n):
-        cands = [f for f in FORMATS if f not in fmts]
+        cands = [f for f in FORMATS if f not in fmts] or [f for f in FORMATS if f != out[-1]['format']]   # plus de vidéos que de modèles : jamais deux fois de suite
         fresh = [f for f in cands if f not in last_day] or cands
         fresh.sort(key=lambda f: (last_use.get(f, -1), rng.random()))
         f = fresh[0]

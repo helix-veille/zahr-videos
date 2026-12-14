@@ -1,0 +1,34 @@
+[
+{
+"day": "2026-12-14",
+"format": "glass",
+"engine": "motion",
+"palette": "nuit",
+"variant": "orbite",
+"seed": 173889
+},
+{
+"day": "2026-12-14",
+"format": "petal",
+"engine": "motion",
+"palette": "sable",
+"variant": "eclat",
+"seed": 120298
+},
+{
+"day": "2026-12-14",
+"format": "typo",
+"engine": "motion",
+"palette": "magenta",
+"variant": "chrome",
+"seed": 910925
+},
+{
+"day": "2026-12-14",
+"format": "petal",
+"engine": "motion",
+"palette": "emeraude",
+"variant": "eclat",
+"seed": 494658
+}
+]
