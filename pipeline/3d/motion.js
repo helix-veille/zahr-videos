@@ -410,7 +410,10 @@ F.petal = (() => {
     build() {
       L = logo3D(9); scene.add(L); L.updateMatrixWorld(true);
       centers = L.children.map(p => { const bb = new THREE.Box3().setFromObject(p); return bb.getCenter(new THREE.Vector3()); });
-      L.children.forEach((p, j) => p.children[0].material = j === 0 ? HL_MAT : LETTER_MAT);
+      // pétales en retrait (teinte du fond) pour que les mots et interfaces restent lisibles par-dessus
+      const bgc = new THREE.Color(PAL.bg[1]), PM = new THREE.MeshPhysicalMaterial({ color: bgc.clone().lerp(C('mat'), PAL.dark ? .22 : .28), roughness: .35, clearcoat: .8, metalness: .1 }),
+        PH = new THREE.MeshPhysicalMaterial({ color: bgc.clone().lerp(C('acc'), .4), roughness: .3, clearcoat: .8 });
+      L.children.forEach((p, j) => p.children[0].material = j === 0 ? PH : PM);
       scene.add(dust(700, 70, C('acc'), .12));
       BEATS.forEach((b, i) => { const j = (i + (STY.seed || 0)) % 4, c = centers[j], dir = c.clone().setZ(0).normalize();
         const g = new THREE.Group(); g.position.copy(c).add(V(3.3, 0, 3.2)); scene.add(g);
