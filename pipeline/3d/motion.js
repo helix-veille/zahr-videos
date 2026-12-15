@@ -141,10 +141,10 @@ let FONT3D = null;
 const LETTER_MAT = (() => {
   const fin = STY.finish || (['chrome', 'gloss', 'satin'].includes(STY.variant) ? STY.variant : pick(['chrome', 'gloss', 'satin']));
   if (fin === 'chrome') return new THREE.MeshPhysicalMaterial({ color: PAL.dark ? '#e9edf2' : '#2b2f36', metalness: 1, roughness: .22, clearcoat: .6, envMapIntensity: .6 });
-  if (fin === 'gloss') return new THREE.MeshPhysicalMaterial({ color: C('mat'), metalness: .0, roughness: .25, clearcoat: 1, clearcoatRoughness: .05 });
+  if (fin === 'gloss') return new THREE.MeshPhysicalMaterial({ color: PAL.dark ? C('mat').multiplyScalar(.75) : C('mat'), metalness: .0, roughness: .25, clearcoat: 1, clearcoatRoughness: .05 });
   return new THREE.MeshPhysicalMaterial({ color: C('mat'), metalness: .3, roughness: .5, sheen: .5 });
 })();
-const HL_MAT = new THREE.MeshPhysicalMaterial({ color: C('acc'), emissive: C('acc'), emissiveIntensity: PAL.dark ? .32 : .15, metalness: .2, roughness: .3, clearcoat: 1 });
+const HL_MAT = new THREE.MeshPhysicalMaterial({ color: C('acc'), emissive: C('acc'), emissiveIntensity: PAL.dark ? .12 : .1, metalness: .2, roughness: .3, clearcoat: 1 });
 const geoCache = {};
 function letterGeo(ch, size) {
   const k = ch + size; if (geoCache[k]) return geoCache[k];
