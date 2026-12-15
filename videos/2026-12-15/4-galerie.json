@@ -1,0 +1,15 @@
+{"engine":"motion","format":"glass","style":{"palette":"lilas","seed":199871,"variant":"orbite"},
+ "id":"2026-12-15-4-galerie","hook":"Du burger|au *dentiste.",
+ "beats":[
+  {"dur":4.0,"word":"*24 sites","say":"Du burger au dentiste : vingt-quatre sites exemples.","panel":{"app":"La galerie","title":"24 sites exemples","sub":"Un par métier","rows":[["Restaurant","réservation"],["Garage","rendez-vous"],["Cabinet","prise de RDV"]]}},
+  {"dur":4.2,"word":"*Restaurant","cap":"La table réservée|en un geste","cards":[{"title":"Table pour 4","sub":"Ce soir · 20 h"}]},
+  {"dur":4.2,"word":"*Garage","cap":"Le créneau|pris en ligne","cards":[{"title":"Révision","sub":"Mardi · 9 h"}]},
+  {"dur":4.2,"word":"*Cabinet","cap":"Le rendez-vous|sans attendre","cards":[{"title":"Consultation","sub":"Jeudi · 14 h 30"}]},
+  {"dur":4.4,"word":"*Votre métier","cap":"Le vôtre|est peut-être déjà là","steps":[["Choisir","un exemple"],["Adapter","à votre image"],["En ligne","en une semaine"]]},
+  {"dur":4.2,"word":"*Signature","cap":"Site complet|en 3D","panel":{"app":"Offre Signature","title":"1 690 €","sub":"Payés une seule fois","rows":[["Site complet","en 3D"],["Réservation","sur WhatsApp"],["Puis","100 €/an"]]}},
+  {"dur":3.8,"word":"La *galerie","cap":"À visiter|sur zahr.fr"}
+ ],
+ "endSay":"Trouvez le vôtre. C'est ZAHR.","cta":"zahr.fr ↗",
+ "title":"Du burger au dentiste : 24 sites exemples",
+ "caption":"Restaurant, garage, cabinet… 24 sites exemples à visiter dans la galerie de zahr.fr. On adapte le vôtre à votre image, en ligne en une semaine. Offre Signature 1 690 € 👉 zahr.fr",
+ "hashtags":["#siteinternet","#restaurant","#garage","#cabinet","#webdesign","#zahr","#var"]}
