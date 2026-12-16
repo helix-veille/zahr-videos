@@ -62,5 +62,37 @@
 "palette": "lilas",
 "variant": "orbite",
 "seed": 199871
+},
+{
+"day": "2026-12-16",
+"format": "typo",
+"engine": "motion",
+"palette": "sauge",
+"variant": "satin",
+"seed": 239580
+},
+{
+"day": "2026-12-16",
+"format": "petal",
+"engine": "motion",
+"palette": "nuit",
+"variant": "eclat",
+"seed": 203137
+},
+{
+"day": "2026-12-16",
+"format": "glass",
+"engine": "motion",
+"palette": "sable",
+"variant": "orbite",
+"seed": 664001
+},
+{
+"day": "2026-12-16",
+"format": "typo",
+"engine": "motion",
+"palette": "magenta",
+"variant": "satin",
+"seed": 521120
 }
 ]
