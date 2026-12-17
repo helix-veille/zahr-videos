@@ -497,6 +497,7 @@ function renderAt(t) {
   flashEl.style.opacity = (FORMAT === 'iso' ? Math.pow(1 - clamp(cut / .1), 1.6) * .5 : Math.pow(1 - clamp(cut / .07), 2) * .35).toFixed(3);
   blurPass.uniforms.zoom.value = tr * (FORMAT === 'iso' ? .12 : .28) + (t < .45 ? (1 - t / .45) * .15 : 0); blurPass.uniforms.dir.value.set(tr * .02, 0);
   bloom.strength = (PAL.dark ? .45 : .1) + tr * .3;
+  if (isEnd) bloom.strength = PAL.dark ? .12 : .05; // carte de fin : pas de halo sur le logo
   // sous-titres
   const ci = b ? b.i : -1, cap = b && b.cap;
   if (ci !== capIdx) { capIdx = ci; capEl.innerHTML = cap ? cap.split('|').join('<br>') + '<i></i>' : ''; }
