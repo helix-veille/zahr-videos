@@ -1,0 +1,130 @@
+[
+{
+"day": "2026-12-14",
+"format": "glass",
+"engine": "motion",
+"palette": "nuit",
+"variant": "orbite",
+"seed": 173889
+},
+{
+"day": "2026-12-14",
+"format": "petal",
+"engine": "motion",
+"palette": "sable",
+"variant": "eclat",
+"seed": 120298
+},
+{
+"day": "2026-12-14",
+"format": "typo",
+"engine": "motion",
+"palette": "magenta",
+"variant": "chrome",
+"seed": 910925
+},
+{
+"day": "2026-12-14",
+"format": "petal",
+"engine": "motion",
+"palette": "emeraude",
+"variant": "eclat",
+"seed": 494658
+},
+{
+"day": "2026-12-15",
+"format": "glass",
+"engine": "motion",
+"palette": "ambre",
+"variant": "orbite",
+"seed": 72191
+},
+{
+"day": "2026-12-15",
+"format": "typo",
+"engine": "motion",
+"palette": "citron",
+"variant": "gloss",
+"seed": 527188
+},
+{
+"day": "2026-12-15",
+"format": "petal",
+"engine": "motion",
+"palette": "ocean",
+"variant": "eclat",
+"seed": 686116
+},
+{
+"day": "2026-12-15",
+"format": "glass",
+"engine": "motion",
+"palette": "lilas",
+"variant": "orbite",
+"seed": 199871
+},
+{
+"day": "2026-12-16",
+"format": "typo",
+"engine": "motion",
+"palette": "sauge",
+"variant": "satin",
+"seed": 239580
+},
+{
+"day": "2026-12-16",
+"format": "petal",
+"engine": "motion",
+"palette": "nuit",
+"variant": "eclat",
+"seed": 203137
+},
+{
+"day": "2026-12-16",
+"format": "glass",
+"engine": "motion",
+"palette": "sable",
+"variant": "orbite",
+"seed": 664001
+},
+{
+"day": "2026-12-16",
+"format": "typo",
+"engine": "motion",
+"palette": "magenta",
+"variant": "satin",
+"seed": 521120
+},
+{
+"day": "2026-12-17",
+"format": "petal",
+"engine": "motion",
+"palette": "ambre",
+"variant": "eclat",
+"seed": 518345
+},
+{
+"day": "2026-12-17",
+"format": "glass",
+"engine": "motion",
+"palette": "emeraude",
+"variant": "orbite",
+"seed": 893453
+},
+{
+"day": "2026-12-17",
+"format": "typo",
+"engine": "motion",
+"palette": "citron",
+"variant": "chrome",
+"seed": 178908
+},
+{
+"day": "2026-12-17",
+"format": "petal",
+"engine": "motion",
+"palette": "lilas",
+"variant": "eclat",
+"seed": 188663
+}
+]

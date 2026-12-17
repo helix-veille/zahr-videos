@@ -1,0 +1,15 @@
+{"engine":"motion","format":"typo","style":{"palette":"magenta","seed":910925,"variant":"chrome"},
+ "id":"2026-12-14-3-lieu-3d","hook":"Et si vos clients|visitaient *avant ?",
+ "beats":[
+  {"dur":4.0,"word":"*Avant","say":"Et si vos clients visitaient avant de venir ?"},
+  {"dur":4.2,"word":"Votre *lieu|en 3D","cap":"Votre lieu|modélisé en 3D"},
+  {"dur":4.4,"word":"Pièce *par pièce","cap":"Une visite|à 360°","steps":[["Le hall","accueil"],["La galerie","vos réalisations"],["Le garage","vos tarifs"]]},
+  {"dur":4.2,"word":"Votre *produit","cap":"Ou votre produit|en 3D","cards":[{"title":"Tourner","sub":"Sous tous les angles"},{"title":"Zoomer","sub":"Sur chaque détail"}]},
+  {"dur":4.2,"word":"*Prestige","cap":"Plusieurs pages|et la 3D","panel":{"app":"Offre Prestige","title":"2 490 €","sub":"Payés une seule fois","rows":[["Votre lieu ou produit","en 3D"],["Plusieurs pages","incluses"],["Puis","100 €/an"]]}},
+  {"dur":4.0,"word":"*zahr.fr","cap":"La maison ZAHR|se visite déjà"},
+  {"dur":3.8,"word":"Entrez *chez|vous","cap":"Avant même|de venir"}
+ ],
+ "endSay":"Faites-les entrer. C'est ZAHR.","cta":"Visitez la maison ↗",
+ "title":"Et si vos clients visitaient avant de venir ?",
+ "caption":"Votre lieu ou votre produit modélisé en 3D, à visiter pièce par pièce : c'est l'offre Prestige, 2 490 € payés une seule fois. La maison ZAHR se visite déjà sur zahr.fr 👉",
+ "hashtags":["#3d","#visitevirtuelle","#siteinternet","#motiondesign","#zahr","#var","#commerce"]}

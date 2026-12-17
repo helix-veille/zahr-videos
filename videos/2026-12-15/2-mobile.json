@@ -1,0 +1,15 @@
+{"engine":"motion","format":"typo","style":{"palette":"citron","seed":527188,"variant":"gloss"},
+ "id":"2026-12-15-2-mobile","hook":"Votre site rame|sur *téléphone ?",
+ "beats":[
+  {"dur":4.0,"word":"*Lent ?","say":"Votre site rame sur téléphone ?"},
+  {"dur":4.2,"word":"*Mobile|d'abord","cap":"Pensé d'abord|pour le téléphone"},
+  {"dur":4.2,"word":"*Google","cap":"Visible|sur Google","cards":[{"title":"Bien référencé","sub":"Dans votre ville"},{"title":"Rapide","sub":"Sur chaque téléphone"}]},
+  {"dur":4.4,"word":"Un *geste","cap":"Réserver ou appeler|en un geste","steps":[["Trouvé","sur Google"],["Ouvert","sur mobile"],["Réservé","en un geste"]]},
+  {"dur":4.2,"word":"*7 jours","cap":"En ligne|en une semaine"},
+  {"dur":4.2,"word":"*1 200 €","cap":"Payés|une seule fois","panel":{"app":"Offre Essentiel","title":"1 200 €","sub":"Une page soignée","rows":[["Pensé pour le téléphone","inclus"],["Visible sur Google","inclus"],["Puis","100 €/an"]]}},
+  {"dur":3.8,"word":"*zahr.fr","cap":"24 exemples|à visiter"}
+ ],
+ "endSay":"Rapide partout. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Votre site rame sur téléphone ?",
+ "caption":"Un site pensé d'abord pour le téléphone, visible sur Google, réservation ou appel en un geste. En ligne en une semaine, dès 1 200 € payés une seule fois. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#siteinternet","#mobile","#referencement","#google","#zahr","#var","#commerce"]}

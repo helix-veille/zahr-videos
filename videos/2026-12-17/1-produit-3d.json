@@ -1,0 +1,14 @@
+{"engine":"motion","format":"petal","style":{"palette":"ambre","seed":518345,"variant":"eclat"},
+ "id":"2026-12-17-1-produit-3d","hook":"Et si votre produit|tournait *en 3D ?",
+ "beats":[
+  {"dur":4.0,"word":"*En 3D ?","say":"Et si votre produit tournait en 3D ?"},
+  {"dur":4.2,"word":"*Modélisé","cap":"Votre produit ou votre lieu|modélisé en 3D","cards":[{"title":"Produit","sub":"Sous tous les angles"},{"title":"Lieu","sub":"Visité avant de venir"}]},
+  {"dur":4.4,"word":"Sur *votre site","cap":"Vos clients le manipulent|du bout du doigt"},
+  {"dur":4.4,"word":"En *pub","cap":"Des pubs 3D|pour vos réseaux","steps":[["Modèle","3D"],["Mise en scène","lumière, caméra"],["Vidéo","prête à poster"]]},
+  {"dur":4.2,"word":"*Prestige","cap":"Plusieurs pages|2 490 €"},
+  {"dur":3.8,"word":"*Parlons-en","cap":"Devis gratuit|sur zahr.fr"}
+ ],
+ "endSay":"Montrez tout. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Et si votre produit tournait en 3D ?",
+ "caption":"Votre produit ou votre lieu modélisé en 3D, sur votre site et dans vos pubs : offre Prestige à 2 490 €. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#3d","#motiondesign","#produit","#ecommerce","#marketing","#zahr","#var"]}

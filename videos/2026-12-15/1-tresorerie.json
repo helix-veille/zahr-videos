@@ -1,0 +1,15 @@
+{"engine":"motion","format":"glass","style":{"palette":"ambre","seed":72191,"variant":"orbite"},
+ "id":"2026-12-15-1-tresorerie","hook":"TVA, URSSAF :|vous *stressez ?",
+ "beats":[
+  {"dur":4.0,"word":"*Stress ?","say":"TVA, URSSAF : vous stressez ?","panel":{"app":"ZAHR Pilote","title":"Échéances","sub":"Ce trimestre","rows":[["TVA","à déclarer","15 janv."],["URSSAF","à payer","5 févr."]],"example":true}},
+  {"dur":4.4,"word":"Votre *banque","cap":"Banque et trésorerie|au même endroit","panel":{"app":"ZAHR Pilote","title":"Trésorerie","sub":"Vue d'ensemble","kpis":[["Solde","8 420 €"],["À encaisser","3 150 €"]],"rows":[["Facture n°31","Payée","1 690 €"],["Facture n°32","En attente","1 200 €"]],"example":true}},
+  {"dur":4.2,"word":"*TVA","cap":"La TVA|calculée pour vous","cards":[{"title":"TVA du trimestre","sub":"Calculée automatiquement"},{"title":"Rappel","sub":"Avant l'échéance"}]},
+  {"dur":4.2,"word":"*URSSAF","cap":"Les échéances|sous les yeux","steps":[["Factures","émises"],["Montants","calculés"],["Échéance","rappelée"]]},
+  {"dur":4.4,"word":"Les *relances","cap":"Les impayés|relancés","cards":[{"title":"Relance envoyée","sub":"Facture n°32"},{"title":"Payée","sub":"Deux jours plus tard"}]},
+  {"dur":4.2,"word":"*ZAHR Pilote","cap":"Devis, factures,|clients, projets","panel":{"app":"ZAHR Pilote","title":"Tout au même endroit","rows":[["Devis et factures","✓"],["Clients et projets","✓"],["Banque, TVA, URSSAF","✓"]]}},
+  {"dur":3.8,"word":"*Respirez","cap":"Votre gestion|enfin claire"}
+ ],
+ "endSay":"Gérez sans stress. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"TVA, URSSAF : vous stressez ?",
+ "caption":"Banque et trésorerie, TVA et URSSAF, relances, devis et factures : ZAHR Pilote met toute votre gestion au même endroit. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#gestion","#tva","#urssaf","#autoentrepreneur","#tresorerie","#zahr","#var"]}

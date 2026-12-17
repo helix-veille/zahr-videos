@@ -1,0 +1,14 @@
+{"engine":"motion","format":"glass","style":{"palette":"sable","seed":664001,"variant":"orbite"},
+ "id":"2026-12-16-3-avis-google","hook":"Vos clients sont contents.|Google le *sait ?",
+ "beats":[
+  {"dur":4.0,"word":"*Google|le sait ?","say":"Vos clients contents. Google le sait ?"},
+  {"dur":4.4,"word":"Le *bon|moment","cap":"L'avis est demandé|juste après la prestation","panel":{"app":"ZAHR Automatisations","title":"Demandes d'avis","sub":"Envoyées au bon moment","rows":[["Client A","Prestation terminée","Envoyé"],["Client B","Rendez-vous demain","Rappel"],["Client C","Devis signé","Suivi"]],"example":true}},
+  {"dur":4.2,"word":"*Rappels","cap":"La veille du rendez-vous|automatiquement","cards":[{"title":"Rappel","sub":"La veille du rendez-vous"}]},
+  {"dur":4.4,"word":"Sans y|*penser","cap":"Tout tourne seul","steps":[["Prestation","terminée"],["Message","envoyé"],["Avis","demandé"]]},
+  {"dur":4.2,"word":"*Sur mesure","cap":"2 000 à 2 500 €|puis 100 €/an"},
+  {"dur":3.8,"word":"*Parlons-en","cap":"Devis gratuit|sur zahr.fr"}
+ ],
+ "endSay":"Avis automatiques. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Vos clients sont contents. Google le sait ?",
+ "caption":"Demande d'avis Google au bon moment, rappels la veille des rendez-vous, devis et relances pré-remplis : des automatisations sur mesure pour votre commerce. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#avisgoogle","#automatisation","#commerce","#artisan","#gaindetemps","#zahr","#var"]}

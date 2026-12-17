@@ -1,0 +1,15 @@
+{"engine":"3d","id":"2026-12-13-2-une-semaine","hook":"Un site en ligne|en *une *semaine ?",
+ "beats":[
+  {"shot":"intro","dur":3.4,"say":"Un site en ligne en une semaine ?","screen":{"img":"m_restaurant.png","scroll":0}},
+  {"shot":"skim","dur":3.8,"cap":"Pensé d'abord|pour le téléphone","screen":{"img":"m_mode.png","scroll":0.35}},
+  {"shot":"cards","dur":4.2,"cap":"Ce que vos clients|voient","screen":{"img":"m_shining.png","scroll":0.2},"cards":[{"title":"Visible sur Google","sub":"Dès la mise en ligne"},{"title":"Réserver","sub":"En un geste"},{"title":"WhatsApp","sub":"Contact direct"}]},
+  {"shot":"flow","dur":4.6,"cap":"La méthode","steps":[["Premier message","WhatsApp"],["Maquette","sous 3 jours"],["Vos retours","ajustés"],["En ligne","en une semaine"]]},
+  {"shot":"screen","dur":3.6,"cap":"24 sites|exemples","screen":{"img":"m_zahr.png","scroll":0.45}},
+  {"shot":"cards","dur":4.4,"cap":"Payé|une seule fois","screen":{"app":"ZAHR","title":"Les offres","rows":[["Essentiel","1 200 €"],["Signature","1 690 €"],["Prestige","2 490 €"]]},"cards":[{"title":"Essentiel","sub":"Une page soignée","value":"1 200 €"},{"title":"Signature","sub":"Site complet en 3D","value":"1 690 €"},{"title":"Prestige","sub":"Votre lieu en 3D","value":"2 490 €"}]},
+  {"shot":"plan","dur":4.0,"cap":"La galerie|des sites"},
+  {"shot":"skim","dur":3.8,"cap":"Un seul|interlocuteur","screen":{"app":"ZAHR","title":"Votre projet","sub":"Du premier message à la mise en ligne","rows":[["Devis","Gratuit"],["Acompte","30 %"],["Hébergement et suivi","100 €/an"]]}}
+ ],
+ "endSay":"Dès 1 200 €. C'est ZAHR.","cta":"zahr.fr ↗",
+ "title":"Un site en ligne en une semaine",
+ "caption":"Un site pensé pour le téléphone, visible sur Google, avec réservation en un geste. En ligne en une semaine, dès 1 200 € payés une seule fois. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#siteinternet","#creationsiteweb","#webdesign","#commercelocal","#zahr","#toulon","#var"]}

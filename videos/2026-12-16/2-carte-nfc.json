@@ -1,0 +1,14 @@
+{"engine":"motion","format":"petal","style":{"palette":"nuit","seed":203137,"variant":"eclat"},
+ "id":"2026-12-16-2-carte-nfc","hook":"Votre carte de visite|finit à la *poubelle ?",
+ "beats":[
+  {"dur":4.0,"word":"*Poubelle ?","say":"Votre carte finit à la poubelle ?"},
+  {"dur":4.2,"word":"Un *geste","cap":"Le téléphone touche la carte|votre site s'ouvre","cards":[{"title":"Puce NFC","sub":"Sans application"},{"title":"QR code","sub":"Pour tous les téléphones"}]},
+  {"dur":4.2,"word":"*Votre logo","cap":"Une identité|qui vous ressemble"},
+  {"dur":4.4,"word":"Le *kit","cap":"Tout est assorti","steps":[["Logo","et couleurs"],["Kit Instagram","publications"],["Cartes","QR et NFC"]]},
+  {"dur":4.2,"word":"*Mémorable","cap":"On retient votre nom|on garde votre contact"},
+  {"dur":3.8,"word":"*Parlons-en","cap":"Devis gratuit|sur zahr.fr"}
+ ],
+ "endSay":"Une carte qu'on garde. C'est ZAHR.","cta":"zahr.fr ↗",
+ "title":"Une carte de visite qu'on ne jette pas",
+ "caption":"Logo, couleurs, kit Instagram et cartes de visite avec QR code et puce NFC : un geste du téléphone et votre site s'ouvre. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#cartedevisite","#nfc","#identitevisuelle","#logo","#branding","#zahr","#var"]}

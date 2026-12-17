@@ -1,0 +1,15 @@
+{"engine":"motion","format":"typo","style":{"palette":"sauge","seed":239580,"variant":"satin"},
+ "id":"2026-12-16-1-prix","hook":"Combien coûte|*vraiment un site ?",
+ "beats":[
+  {"dur":4.0,"word":"*Combien ?","say":"Combien coûte vraiment un site ?"},
+  {"dur":4.2,"word":"*1 200 €","cap":"Essentiel|une page soignée"},
+  {"dur":4.2,"word":"*1 690 €","cap":"Signature|site complet en 3D"},
+  {"dur":4.2,"word":"*2 490 €","cap":"Prestige|votre lieu modélisé en 3D"},
+  {"dur":4.2,"word":"Payé|*une fois","cap":"Puis 100 €/an|hébergement, sécurité, suivi"},
+  {"dur":4.0,"word":"En *une|semaine","cap":"Acompte de 30 %|en ligne en une semaine"},
+  {"dur":3.8,"word":"*Devis","cap":"Devis gratuit|sur zahr.fr"}
+ ],
+ "endSay":"Payé une fois. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Combien coûte vraiment un site ?",
+ "caption":"Essentiel 1 200 €, Signature 1 690 €, Prestige 2 490 € : payés une seule fois, puis 100 €/an pour l'hébergement et le suivi. En ligne en une semaine. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#siteinternet","#prix","#entrepreneur","#commerce","#webdesign","#zahr","#var"]}

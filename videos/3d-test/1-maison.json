@@ -1,0 +1,117 @@
+{
+ "beats": [
+  {
+   "shot": "intro",
+   "screen": {
+    "img": "m_zahr.png",
+    "scroll": 0
+   },
+   "cap": ""
+  },
+  {
+   "shot": "plan",
+   "cap": "Une pièce|par métier"
+  },
+  {
+   "shot": "skim",
+   "screen": {
+    "app": "ZAHR Pilote",
+    "title": "Aujourd’hui",
+    "sub": "Devis, factures, clients",
+    "kpis": [
+     [
+      "Devis",
+      "3"
+     ],
+     [
+      "Factures",
+      "5"
+     ]
+    ],
+    "rows": [
+     [
+      "Devis D-014",
+      "Envoyé",
+      "1 690 €"
+     ],
+     [
+      "Facture F-022",
+      "Payée",
+      "1 200 €"
+     ],
+     [
+      "Relance",
+      "Programmée",
+      "J+7"
+     ]
+    ],
+    "example": true
+   }
+  },
+  {
+   "shot": "cards",
+   "screen": {
+    "app": "ZAHR Pilote",
+    "title": "Aujourd’hui",
+    "rows": [
+     [
+      "Rappel",
+      "Demain 14 h"
+     ],
+     [
+      "Avis Google",
+      "Demandé"
+     ]
+    ]
+   },
+   "cards": [
+    {
+     "title": "Rappel envoyé",
+     "sub": "RDV demain · 14 h"
+    },
+    {
+     "title": "Avis demandé",
+     "sub": "Au bon moment"
+    }
+   ]
+  },
+  {
+   "shot": "flow",
+   "steps": [
+    [
+     "RDV pris",
+     "en ligne"
+    ],
+    [
+     "Rappel",
+     "la veille"
+    ],
+    [
+     "Client présent",
+     "à l’heure"
+    ],
+    [
+     "Avis Google",
+     "demandé"
+    ]
+   ],
+   "cap": "Automatique"
+  }
+ ],
+ "hook": "Votre site|peut-il *faire ça ?",
+ "engine": "3d",
+ "id": "3d-test-maison",
+ "voice": "Votre site peut-il faire ça ? Une maison en 3D, des automatisations. C’est ZAHR.",
+ "caption": "Un site qui se visite comme une maison, un outil de gestion et des automatisations qui travaillent pour vous. Sites dès 1 200 €, en ligne en une semaine.",
+ "title": "Votre site peut-il faire ça ?",
+ "hashtags": [
+  "#siteinternet",
+  "#3d",
+  "#automatisation",
+  "#webdesign",
+  "#zahr",
+  "#var",
+  "#entrepreneur"
+ ],
+ "cta": "zahr.fr ↗"
+}

@@ -1,0 +1,15 @@
+{"engine":"motion","format":"petal","style":{"palette":"emeraude","seed":494658,"variant":"eclat"},
+ "id":"2026-12-14-4-interlocuteur","hook":"Fatigué de parler|à *cinq personnes ?",
+ "beats":[
+  {"dur":4.0,"word":"*Cinq ?","say":"Fatigué de parler à cinq personnes ?"},
+  {"dur":4.2,"word":"*Un seul","cap":"Un seul|interlocuteur","cards":[{"title":"Redha","sub":"Du premier message"},{"title":"Jusqu'à","sub":"la mise en ligne"}]},
+  {"dur":4.4,"word":"La *méthode","cap":"Simple|et claire","steps":[["Devis","gratuit"],["Acompte","30 %"],["En ligne","en une semaine"]]},
+  {"dur":4.2,"word":"*Dans le Var","cap":"Toulon · Hyères|La Crau · Brignoles"},
+  {"dur":4.2,"word":"Une *réponse","cap":"Réponse|dans la semaine","cards":[{"title":"WhatsApp","sub":"Écrivez directement"},{"title":"Instagram","sub":"@zahr.digital"}]},
+  {"dur":4.2,"word":"*Dès 1 200 €","cap":"Payés|une seule fois","steps":[["Essentiel","1 200 €"],["Signature","1 690 €"],["Prestige","2 490 €"]]},
+  {"dur":3.6,"word":"*Parlons-en","cap":"Le jardin|vous attend"}
+ ],
+ "endSay":"Une seule personne. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Un seul interlocuteur, du premier message à la mise en ligne",
+ "caption":"Avec ZAHR, vous parlez à une seule personne, du premier message à la mise en ligne. Devis gratuit, réponse dans la semaine, site en ligne en une semaine, dès 1 200 €. Toulon, Hyères, La Crau, Brignoles 👉 zahr.fr",
+ "hashtags":["#agenceweb","#toulon","#hyeres","#var","#siteinternet","#zahr","#artisan"]}

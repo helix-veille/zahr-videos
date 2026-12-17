@@ -1,0 +1,15 @@
+{"engine":"motion","format":"petal","style":{"palette":"sable","seed":120298,"variant":"eclat"},
+ "id":"2026-12-14-2-identite","hook":"Votre logo vous|*ressemble vraiment ?",
+ "beats":[
+  {"dur":4.0,"word":"*Vous ?","say":"Votre logo vous ressemble vraiment ?"},
+  {"dur":4.2,"word":"Un *logo","cap":"Un logo|qui vous ressemble","cards":[{"title":"Logo","sub":"Dessiné pour vous"},{"title":"Déclinaisons","sub":"Clair, sombre, icône"}]},
+  {"dur":4.2,"word":"Vos *couleurs","cap":"Une palette|à votre image","steps":[["Couleur","principale"],["Accent","pour les boutons"],["Neutres","pour le texte"]]},
+  {"dur":4.4,"word":"Kit *Instagram","cap":"Prêt à publier","panel":{"app":"Kit Instagram","title":"Vos modèles","sub":"Aux couleurs de la marque","rows":[["Publications","modèles prêts"],["Stories","modèles prêts"],["Couvertures","à la une"]]}},
+  {"dur":4.2,"word":"Carte *NFC","cap":"QR code|et puce NFC","cards":[{"title":"Carte de visite","sub":"QR code + puce NFC"},{"title":"Un geste","sub":"Et votre site s'ouvre"}]},
+  {"dur":4.0,"word":"*Une marque","cap":"Partout|la même image"},
+  {"dur":3.8,"word":"*zahr.fr","cap":"L'atelier|vous attend"}
+ ],
+ "endSay":"Votre marque, enfin. C'est ZAHR.","cta":"zahr.fr ↗",
+ "title":"Votre logo vous ressemble vraiment ?",
+ "caption":"Logo, couleurs, kit Instagram, cartes de visite avec QR code et puce NFC : une identité de marque cohérente partout. Visitez l'atelier sur zahr.fr 👉 devis gratuit",
+ "hashtags":["#identitevisuelle","#logo","#branding","#cartedevisite","#nfc","#zahr","#var"]}

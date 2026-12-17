@@ -1,0 +1,50 @@
+{
+ "id": "2026-12-12-4-avant-apres",
+ "subject": "avant-apres",
+ "slot": "18:00",
+ "voice": "Avant : un site figé. Après : un site qui donne envie, et qui prend les réservations.",
+ "beats": [
+  {
+   "type": "title",
+   "text": "Votre site a *quinze ans ?"
+  },
+  {
+   "type": "compare",
+   "img": "s_hotel.png"
+  },
+  {
+   "type": "site",
+   "img": "s_hotel.png",
+   "name": "zahr-hotel",
+   "url": "zahr.fr/exemples/hotel",
+   "meta": [
+    [
+     "Exemple",
+     "ok:En ligne"
+    ],
+    [
+     "Réservation",
+     "directe"
+    ],
+    [
+     "Langues",
+     "FR · EN"
+    ]
+   ]
+  },
+  {
+   "type": "button",
+   "text": "Je refais mon site ↗"
+  }
+ ],
+ "caption": "Avant / après : un vieux site figé contre un site moderne, avec réservation en ligne. Exemple d'hôtel réalisé par ZAHR.",
+ "hashtags": [
+  "#avantapres",
+  "#siteinternet",
+  "#webdesign",
+  "#hotel",
+  "#zahr",
+  "#refontesite",
+  "#entrepreneur"
+ ]
+}

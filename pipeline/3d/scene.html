@@ -1,0 +1,20 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0;background:#000;overflow:hidden}
+  #stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#000}
+  canvas{position:absolute;left:0;top:0}
+  #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+  #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 50%,rgba(0,0,0,0) 50%,rgba(0,0,0,.6) 100%)}
+  .cap{position:absolute;left:110px;bottom:120px;color:#F3F4EF;font-family:'Inter Display','Inter',sans-serif;font-weight:800;
+       font-size:76px;line-height:1;letter-spacing:-.02em;text-transform:uppercase;opacity:0;text-shadow:0 4px 30px rgba(0,0,0,.75)}
+  .cap i{display:block;width:110px;height:7px;background:#8FB39D;margin-top:22px;transform-origin:left center;box-shadow:0 0 22px rgba(143,179,157,.8)}
+  #hook{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:1700px;text-align:center;color:#fff;font-family:'Inter Display','Inter',sans-serif;font-weight:800;
+       font-size:124px;line-height:1.02;letter-spacing:-.03em;text-transform:uppercase;text-shadow:0 6px 50px rgba(0,0,0,.85),0 0 4px rgba(0,0,0,.6)}
+  #hook .w{display:inline-block}#hook .hl{color:#7fe6ff;text-shadow:0 0 40px rgba(79,216,255,.7),0 6px 50px rgba(0,0,0,.85)}
+  #hook i{display:block;width:220px;height:10px;margin:34px auto 0;background:#4fd8ff;box-shadow:0 0 30px #4fd8ff;transform-origin:center}
+</style></head>
+<body><div id="stage"><canvas id="c"></canvas><div id="vig"></div><div class="cap" id="cap"></div><div id="hook"></div><div id="flash"></div></div>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module" src="/scene.js"></script>
+</body></html>

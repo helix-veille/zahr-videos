@@ -1,0 +1,15 @@
+{"engine":"motion","format":"glass","style":{"palette":"nuit","seed":173889,"variant":"orbite"},
+ "id":"2026-12-14-1-relances","hook":"Encore une *relance|à écrire ce soir ?",
+ "beats":[
+  {"dur":4.0,"word":"Ce *soir ?","say":"Encore une relance à écrire ce soir ?","panel":{"app":"Devis","title":"En attente","sub":"Sans réponse depuis 7 jours","rows":[["Devis n°14","Mme Martin","850 €"],["Devis n°15","M. Leroy","1 290 €"]],"example":true}},
+  {"dur":4.4,"word":"Relance *auto","cap":"La relance part|toute seule","cards":[{"title":"Relance envoyée","sub":"Devis n°14 · J+7"},{"title":"Message poli","sub":"À votre nom"}]},
+  {"dur":4.4,"word":"Devis *pré-remplis","cap":"Vos devis|pré-remplis","panel":{"app":"Devis","title":"Nouveau devis","sub":"Pré-rempli depuis la demande","rows":[["Client","Mme Durand"],["Prestation","Site Signature","1 690 €"],["Acompte","30 %","507 €"]],"example":true}},
+  {"dur":4.2,"word":"*Veille","cap":"Veille et alertes|sur votre secteur","cards":[{"title":"Alerte","sub":"Nouvel appel d'offres"},{"title":"Résumé du matin","sub":"Dans votre boîte"}]},
+  {"dur":4.6,"word":"Sans *y penser","cap":"Le circuit|complet","steps":[["Demande","reçue"],["Devis","pré-rempli"],["Relance","J+7"],["Avis","demandé"]]},
+  {"dur":4.2,"word":"Sur *mesure","cap":"Pensé pour|votre métier","panel":{"app":"ZAHR","title":"Automatisations","sub":"Sur mesure","rows":[["Mise en place","2 000 à 2 500 €"],["Puis","100 €/an"]]}},
+  {"dur":3.8,"word":"Devis *gratuit","cap":"Réponse|dans la semaine"}
+ ],
+ "endSay":"Gardez vos soirées. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Encore une relance à écrire ce soir ?",
+ "caption":"Devis pré-remplis, relances envoyées toutes seules, veille et alertes sur votre secteur : des automatisations sur mesure pour votre métier, de 2 000 à 2 500 €, puis 100 €/an. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#automatisation","#devis","#entrepreneur","#gaindetemps","#zahr","#var","#petiteentreprise"]}

@@ -1,0 +1,15 @@
+{"engine":"motion","format":"typo","style":{"palette":"magenta","seed":521120,"variant":"satin"},
+ "id":"2026-12-16-4-maison","hook":"Un site qu'on visite|comme une *maison.",
+ "beats":[
+  {"dur":4.0,"word":"Une *maison","say":"Un site qu'on visite comme une maison."},
+  {"dur":4.2,"word":"*360°","cap":"zahr.fr se visite|pièce par pièce"},
+  {"dur":4.2,"word":"La *galerie","cap":"24 sites exemples|du burger au dentiste"},
+  {"dur":4.2,"word":"Le *bureau","cap":"ZAHR Pilote|devis, factures, clients"},
+  {"dur":4.2,"word":"L'*atelier","cap":"Logo, couleurs|cartes de visite"},
+  {"dur":4.2,"word":"Le *garage","cap":"Les tarifs|dès 1 200 €"},
+  {"dur":3.8,"word":"*Entrez","cap":"Visitez la maison|sur zahr.fr"}
+ ],
+ "endSay":"Entrez. C'est ZAHR.","cta":"Visitez la maison ↗",
+ "title":"Un site qu'on visite comme une maison",
+ "caption":"zahr.fr se visite à 360° : la galerie pour les sites, le bureau pour la gestion, l'atelier pour l'identité, le garage pour les tarifs. Entrez 👉 zahr.fr",
+ "hashtags":["#siteinternet","#3d","#webdesign","#experience","#agenceweb","#zahr","#var"]}

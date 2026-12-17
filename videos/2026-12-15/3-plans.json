@@ -1,0 +1,15 @@
+{"engine":"motion","format":"petal","style":{"palette":"ocean","seed":686116,"variant":"eclat"},
+ "id":"2026-12-15-3-plans","hook":"Votre plan d'architecte|*en relief ?",
+ "beats":[
+  {"dur":4.0,"word":"*Relief ?","say":"Votre plan d'architecte, en relief ?"},
+  {"dur":4.2,"word":"Le *plan","cap":"On part|de votre plan","cards":[{"title":"Plan 2D","sub":"PDF ou DWG"},{"title":"Cotes","sub":"Respectées"}]},
+  {"dur":4.4,"word":"*Les murs","cap":"Les murs|montent en 3D","steps":[["Plan","importé"],["Murs","montés"],["Pièces","nommées"]]},
+  {"dur":4.2,"word":"*Visitez","cap":"Pièce par pièce|avant les travaux"},
+  {"dur":4.2,"word":"*Promoteurs","cap":"Vendez|sur plan","cards":[{"title":"Acheteurs","sub":"Ils se projettent"},{"title":"Architectes","sub":"Ils présentent mieux"}]},
+  {"dur":4.2,"word":"Sur *votre site","cap":"La visite 3D|intégrée au site"},
+  {"dur":3.8,"word":"*Parlons-en","cap":"Devis gratuit|sur zahr.fr"}
+ ],
+ "endSay":"Donnez du relief. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Votre plan d'architecte en relief ?",
+ "caption":"On part de votre plan d'architecte, les murs montent en 3D et vos clients visitent pièce par pièce avant les travaux. Pour promoteurs, architectes et agences. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#architecture","#plan3d","#immobilier","#promoteurimmobilier","#3d","#zahr","#var"]}

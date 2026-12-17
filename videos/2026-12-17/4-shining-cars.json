@@ -1,0 +1,14 @@
+{"engine":"motion","format":"petal","style":{"palette":"lilas","seed":188663,"variant":"eclat"},
+ "id":"2026-12-17-4-shining-cars","hook":"Un détailing auto|qui *brille en ligne.",
+ "beats":[
+  {"dur":4.0,"word":"*Brillant","say":"Un détailing auto qui brille aussi en ligne."},
+  {"dur":4.2,"word":"*Shining|Cars","cap":"Détailing automobile|dans le Var"},
+  {"dur":4.4,"word":"*Prestations","cap":"Chaque prestation|claire et détaillée","cards":[{"title":"Prestations","sub":"Expliquées simplement"},{"title":"Contact","sub":"En un geste"}]},
+  {"dur":4.2,"word":"*Mobile","cap":"Pensé d'abord|pour le téléphone"},
+  {"dur":4.2,"word":"*Votre tour","cap":"Votre métier|mérite le même soin"},
+  {"dur":3.8,"word":"*Dès 1 200 €","cap":"En ligne en une semaine|zahr.fr"}
+ ],
+ "endSay":"À votre tour. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Un détailing auto qui brille en ligne",
+ "caption":"Shining Cars, détailing automobile dans le Var : un site pensé pour le téléphone, prestations claires, contact en un geste. Votre tour ? Dès 1 200 € 👉 zahr.fr",
+ "hashtags":["#detailing","#siteinternet","#automobile","#realisation","#webdesign","#zahr","#var"]}
