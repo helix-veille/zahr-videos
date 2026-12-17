@@ -1,0 +1,14 @@
+{"engine":"motion","format":"glass","style":{"palette":"emeraude","seed":893453,"variant":"orbite"},
+ "id":"2026-12-17-2-veille","hook":"Ça bouge dans|votre métier. *Et vous ?",
+ "beats":[
+  {"dur":4.0,"word":"*Et vous ?","say":"Ça bouge dans votre métier. Et vous ?"},
+  {"dur":4.4,"word":"La *veille","cap":"On surveille|à votre place","panel":{"app":"ZAHR Veille","title":"Alertes du jour","sub":"Filtrées pour votre métier","rows":[["Nouveauté","Votre secteur, Var","Nouveau"],["Concurrent","Nouveau tarif publié","À voir"],["Avis","Nouvel avis Google","À lire"]],"example":true}},
+  {"dur":4.2,"word":"*L'alerte","cap":"Dès que ça bouge|vous êtes prévenu","cards":[{"title":"Alerte","sub":"Sur votre téléphone"}]},
+  {"dur":4.4,"word":"*Tri","cap":"Seulement ce qui compte","steps":[["Sources","surveillées"],["Tri","par mots-clés"],["Alerte","envoyée"]]},
+  {"dur":4.2,"word":"*Sur mesure","cap":"2 000 à 2 500 €|puis 100 €/an"},
+  {"dur":3.8,"word":"*Parlons-en","cap":"Devis gratuit|sur zahr.fr"}
+ ],
+ "endSay":"Rien ne vous échappe. C'est ZAHR.","cta":"Devis gratuit ↗",
+ "title":"Ça bouge dans votre métier. Et vous ?",
+ "caption":"Veille et alertes automatiques : nouveautés du secteur, concurrents, avis… vous êtes prévenu dès que ça bouge. Automatisation sur mesure. Devis gratuit 👉 zahr.fr",
+ "hashtags":["#veille","#automatisation","#veilleconcurrentielle","#entrepreneur","#pme","#zahr","#var"]}

@@ -94,5 +94,37 @@
 "palette": "magenta",
 "variant": "satin",
 "seed": 521120
+},
+{
+"day": "2026-12-17",
+"format": "petal",
+"engine": "motion",
+"palette": "ambre",
+"variant": "eclat",
+"seed": 518345
+},
+{
+"day": "2026-12-17",
+"format": "glass",
+"engine": "motion",
+"palette": "emeraude",
+"variant": "orbite",
+"seed": 893453
+},
+{
+"day": "2026-12-17",
+"format": "typo",
+"engine": "motion",
+"palette": "citron",
+"variant": "chrome",
+"seed": 178908
+},
+{
+"day": "2026-12-17",
+"format": "petal",
+"engine": "motion",
+"palette": "lilas",
+"variant": "eclat",
+"seed": 188663
 }
 ]

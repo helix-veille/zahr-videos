@@ -1,0 +1,15 @@
+{"engine":"motion","format":"typo","style":{"palette":"citron","seed":178908,"variant":"chrome"},
+ "id":"2026-12-17-3-methode","hook":"Votre site,|en *4 étapes.",
+ "beats":[
+  {"dur":4.0,"word":"*4 étapes","say":"Votre site, en quatre étapes."},
+  {"dur":4.2,"word":"*Message","cap":"1. Vous écrivez|WhatsApp ou e-mail"},
+  {"dur":4.2,"word":"*Devis","cap":"2. Devis gratuit|réponse dans la semaine"},
+  {"dur":4.2,"word":"*30 %","cap":"3. Acompte de 30 %|on lance le projet"},
+  {"dur":4.2,"word":"*En ligne","cap":"4. En ligne|en une semaine"},
+  {"dur":4.0,"word":"Un *seul","cap":"Un seul interlocuteur|du début à la fin"},
+  {"dur":3.8,"word":"*À vous","cap":"Écrivez-nous|sur zahr.fr"}
+ ],
+ "endSay":"Simple et rapide. C'est ZAHR.","cta":"zahr.fr ↗",
+ "title":"Votre site en 4 étapes",
+ "caption":"Vous écrivez, devis gratuit, acompte de 30 %, et votre site est en ligne en une semaine. Un seul interlocuteur du début à la fin. 👉 zahr.fr",
+ "hashtags":["#siteinternet","#methode","#entrepreneur","#creationdesite","#agenceweb","#zahr","#var"]}
